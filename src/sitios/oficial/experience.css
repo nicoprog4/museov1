@@ -1,0 +1,624 @@
+/* =====================================================================
+   MUSEO TOTTO · CAPA DE EXPERIENCIA
+   Metodología (de abajo hacia arriba):
+   1. Tokens de movimiento y color   → :root
+   2. Primitivas HUD                 → .hud-*
+   3. Cromo global                   → header, cremallera-progreso
+   4. Escenas                        → cremallera, franja informativa
+   5. Revelados                      → [data-reveal], rayos X, etiquetas
+   6. Responsive y movimiento reducido
+   ===================================================================== */
+
+:root {
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-fast: 180ms;
+  --dur-base: 480ms;
+  --dur-slow: 1100ms;
+  --hud: rgba(255, 255, 255, 0.62);
+  --font-mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", Consolas, monospace;
+}
+
+/* ---------- 2. Primitivas HUD ---------- */
+
+.hud-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: var(--hud);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+}
+
+.hud-label--light {
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.hud-blink {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--brand-red);
+  box-shadow: 0 0 0 0 rgba(215, 25, 32, 0.7);
+  animation: hud-pulse 1.8s var(--ease-out) infinite;
+}
+
+@keyframes hud-pulse {
+  70% {
+    box-shadow: 0 0 0 9px rgba(215, 25, 32, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(215, 25, 32, 0);
+  }
+}
+
+/* ---------- 3. Cromo global ---------- */
+
+.site-header {
+  position: fixed;
+  right: 0;
+  left: 0;
+  transition:
+    background var(--dur-base) var(--ease-out),
+    color var(--dur-base) var(--ease-out),
+    border-color var(--dur-base) var(--ease-out),
+    height var(--dur-base) var(--ease-out);
+}
+
+html[data-zone="dark"] .site-header {
+  border-color: rgba(255, 255, 255, 0.08);
+  background: rgba(10, 10, 11, 0.38);
+  color: #fff;
+}
+
+html[data-zone="dark"] .header-cta {
+  border-color: var(--brand-yellow);
+  background: var(--brand-yellow);
+  color: var(--ink);
+}
+
+html[data-zone="dark"] .header-cta:hover {
+  border-color: #fff;
+  background: #fff;
+}
+
+#contenido {
+  padding-top: 82px;
+}
+
+#contenido > .expo-wrap:first-child {
+  margin-top: -82px;
+}
+
+.scroll-zipper {
+  position: fixed;
+  z-index: 11;
+  top: 82px;
+  right: 0;
+  left: 0;
+  height: 4px;
+  background: repeating-linear-gradient(90deg, rgba(120, 120, 120, 0.25) 0 4px, transparent 4px 7px);
+  pointer-events: none;
+}
+
+.scroll-zipper-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--scroll, 0) * 100%);
+  background: repeating-linear-gradient(90deg, var(--brand-yellow) 0 4px, #c29312 4px 5px, transparent 5px 7px);
+}
+
+.scroll-zipper-pull {
+  position: absolute;
+  top: -3px;
+  left: calc(var(--scroll, 0) * 100% - 6px);
+  width: 12px;
+  height: 14px;
+  border-radius: 2px 2px 5px 5px;
+  background: var(--brand-red);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
+}
+
+/* ---------- 4a. Escena: cremallera ---------- */
+
+.zip-stage {
+  position: relative;
+  height: 387svh;
+  background: var(--fabric);
+  color: #fff;
+}
+
+.zip-sticky {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+
+/* Capa de la tela y la etiqueta, por encima de la barra de exposiciones (z-index 8). */
+.zip-cover {
+  position: sticky;
+  z-index: 9;
+  top: 0;
+  height: 100svh;
+  margin-top: -100svh;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.zip-copy {
+  pointer-events: auto;
+}
+
+.zip-reveal {
+  position: absolute;
+  inset: 0;
+  transform: scale(calc(0.9 + min(var(--zip, 0) * 1.4, 1) * 0.1));
+  transform-origin: 50% 40%;
+}
+
+.zip-reveal::after {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background: #000;
+  content: "";
+  opacity: calc(0.75 - var(--zip, 0) * 1.3);
+  pointer-events: none;
+}
+
+.zip-canvas {
+  position: absolute;
+  z-index: 6;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Zona para agarrar el tirador: más ancha que el dibujo, para dedos y pulsos poco firmes. */
+.zip-handle {
+  position: absolute;
+  z-index: 8;
+  top: 0;
+  left: 50%;
+  width: 96px;
+  height: 150px;
+  cursor: grab;
+  pointer-events: auto;
+  touch-action: none;
+  transform: translate(-50%, calc(var(--handle-y, 16svh) - 34px));
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.zip-stage[data-dragging],
+.zip-stage[data-dragging] .zip-handle {
+  cursor: grabbing;
+  user-select: none;
+}
+
+.zip-handle-hint {
+  position: absolute;
+  top: 66px;
+  right: calc(50% + 34px);
+  padding: 9px 14px;
+  border-radius: 999px;
+  background: var(--tag);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  opacity: calc(1 - var(--zip, 0) * 12);
+  white-space: nowrap;
+}
+
+.zip-handle-hint span {
+  display: inline-block;
+  color: var(--brand-red);
+  animation: hint-drop 1.6s var(--ease-in-out) infinite;
+}
+
+.zip-stage[data-open] .zip-handle-hint {
+  visibility: hidden;
+}
+
+/* Etiqueta colgante: el título del museo cuelga del morral como la etiqueta
+   de un producto nuevo. Blanca (--tag) para contrastar con cualquier tela. */
+.zip-copy {
+  position: absolute;
+  z-index: 7;
+  bottom: clamp(36px, 8vh, 90px);
+  left: clamp(20px, 6vw, 96px);
+  width: min(470px, 38vw);
+  padding: 46px 34px 22px;
+  border-radius: 8px 8px 22px 22px;
+  background: var(--tag);
+  color: var(--ink);
+  box-shadow:
+    0 40px 70px -28px rgba(0, 0, 0, 0.55),
+    0 2px 0 rgba(0, 0, 0, 0.06);
+  opacity: calc(1 - var(--zip, 0) * 5);
+  transform: translateY(calc(var(--zip, 0) * -180px)) rotate(-2deg);
+  transform-origin: 50% -90px;
+  animation: tag-sway 7s var(--ease-in-out) infinite;
+}
+
+/* Ojal de la etiqueta y cordón que la amarra a la tela. */
+.zip-copy::before {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  border: 3px solid #d9d6cf;
+  border-radius: 50%;
+  background: var(--fabric);
+  box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.45);
+  content: "";
+  translate: -50% 0;
+}
+
+.zip-copy::after {
+  position: absolute;
+  bottom: calc(100% - 23px);
+  left: 50%;
+  width: 2px;
+  height: 110px;
+  border-radius: 2px;
+  background: linear-gradient(transparent, var(--zip-tape) 35%, #2b2b2b);
+  content: "";
+  translate: -50% 0;
+}
+
+/* La etiqueta se queda quieta cuando alguien va a usar el botón. */
+.zip-copy:is(:hover, :focus-within) {
+  animation-play-state: paused;
+}
+
+@keyframes tag-sway {
+  0%, 100% { rotate: 0deg; }
+  50% { rotate: 1.2deg; }
+}
+
+.zip-stage[data-open] .zip-copy {
+  pointer-events: none;
+}
+
+.zip-copy .hud-label {
+  color: var(--muted);
+}
+
+.zip-copy h1 {
+  margin: 16px 0 14px;
+  font-family: var(--font-display);
+  font-size: clamp(46px, 5.6vw, 92px);
+  font-weight: 700;
+  letter-spacing: -0.06em;
+  line-height: 0.9;
+}
+
+.zip-copy h1 em {
+  color: var(--brand-red);
+  font-style: normal;
+  font-weight: 800;
+}
+
+.zip-lede {
+  max-width: 400px;
+  margin: 0 0 22px;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+.zip-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 46px;
+  padding: 0 20px 0 14px;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  transition: background var(--dur-fast) ease, color var(--dur-fast) ease, border-color var(--dur-fast) ease;
+}
+
+.zip-open:hover {
+  border-color: var(--brand-yellow);
+  background: var(--brand-yellow);
+  color: var(--ink);
+}
+
+.zip-open-teeth {
+  width: 26px;
+  height: 10px;
+  background:
+    repeating-linear-gradient(90deg, var(--zip-teeth) 0 3px, transparent 3px 5px) top / 100% 4px no-repeat,
+    repeating-linear-gradient(90deg, transparent 0 2px, var(--zip-teeth) 2px 5px) bottom / 100% 4px no-repeat;
+}
+
+.zip-open:hover .zip-open-teeth {
+  filter: brightness(0);
+}
+
+/* Pie de la etiqueta: instrucción + referencia con código de barras. */
+.zip-tag-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 22px;
+  padding-top: 14px;
+  border-top: 1px dashed rgba(17, 17, 17, 0.25);
+}
+
+.zip-hint {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+}
+
+.zip-hint span {
+  animation: hint-drop 1.6s var(--ease-in-out) infinite;
+}
+
+.zip-tag-code {
+  display: grid;
+  gap: 4px;
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  text-align: right;
+}
+
+.zip-tag-barcode {
+  display: block;
+  width: 96px;
+  height: 22px;
+  margin-left: auto;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--ink) 0 2px, transparent 2px 3px, var(--ink) 3px 4px, transparent 4px 7px,
+    var(--ink) 7px 10px, transparent 10px 11px
+  );
+}
+
+@keyframes hint-drop {
+  50% {
+    transform: translateY(6px);
+  }
+}
+
+/* Movimiento reducido: sin scroll largo ni lienzo. */
+.zip-stage.is-static,
+.zip-stage.is-static .zip-cover {
+  display: flex;
+  height: auto;
+  flex-direction: column-reverse;
+}
+
+.zip-stage.is-static :is(.zip-sticky, .zip-cover) {
+  position: relative;
+  height: auto;
+  margin-top: 0;
+}
+
+.zip-stage.is-static .zip-reveal {
+  position: relative;
+  height: 100svh;
+  min-height: 640px;
+  transform: none;
+}
+
+.zip-stage.is-static .zip-reveal::after,
+.zip-stage.is-static .zip-open,
+.zip-stage.is-static .zip-hint {
+  display: none;
+}
+
+.zip-stage.is-static .zip-copy {
+  position: relative;
+  bottom: auto;
+  left: auto;
+  width: auto;
+  max-width: 560px;
+  margin: 170px 6vw 48px;
+  opacity: 1;
+  transform: none;
+  animation: none;
+}
+
+/* Sin lienzo, el año de fundación va como etiqueta sencilla. */
+.zip-year {
+  position: absolute;
+  top: 190px;
+  right: 6vw;
+  margin: 0;
+  padding: 10px 26px;
+  outline: 1px dashed var(--brand-red);
+  outline-offset: -6px;
+  border-radius: 2px;
+  background: #f7f6f2;
+  color: rgb(from var(--fabric) r g b / 1);
+  font-family: var(--font-year), Georgia, serif;
+  font-size: 66px;
+  line-height: 1.1;
+}
+
+@media (max-width: 1000px) {
+  .zip-year {
+    position: relative;
+    top: auto;
+    right: auto;
+    align-self: flex-start;
+    margin: 0 6vw 48px;
+  }
+}
+
+/* ---------- 4a·2. Detrás de la cremallera: «Museo TOTTO» + calendario ---------- */
+
+.intro-reveal {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  /* El bloque se apoya abajo, justo encima de la barra de salas (--intro-foot). */
+  grid-template-rows: minmax(0, 1fr);
+  align-items: end;
+  padding: 96px clamp(16px, 4vw, 64px) var(--intro-foot);
+  overflow: hidden;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+/* FitBox escala el bloque si no cabe en la pantalla (--fit = 1 si cabe). */
+.intro-reveal > .museum-intro {
+  transform: scale(var(--fit, 1));
+  transform-origin: 50% 100%;
+}
+
+.zip-stage.is-static .intro-reveal {
+  position: relative;
+  height: 100%;
+}
+
+/* Ancla del enlace «Museo»: el final de la escena, con la barra de salas ya a la vista (+ el desfase del menú). */
+.zip-anchor {
+  position: absolute;
+  top: calc(287svh + 150px);
+  left: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+
+.zip-stage.is-static .zip-anchor {
+  top: auto;
+  bottom: calc(max(100svh, 640px) - 150px);
+}
+
+/* ---------- 4b. Franja informativa (anuncio delgado y quieto, no es un menú) ---------- */
+
+.info-strip {
+  margin: 0;
+  padding: 9px 5vw;
+  background: var(--strip-bg);
+  color: var(--strip-ink);
+  cursor: default;
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.info-strip strong {
+  font-weight: 700;
+}
+
+/* Entrada de la vista ampliada de las vitrinas. */
+@keyframes piece-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.92);
+  }
+}
+
+/* ---------- 5. Revelados ---------- */
+
+.motion-ready [data-reveal] {
+  opacity: 0;
+  transform: translateY(34px);
+  transition:
+    opacity 900ms var(--ease-out),
+    transform 900ms var(--ease-out);
+}
+
+.motion-ready [data-reveal].is-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------- 6. Responsive ---------- */
+
+@media (max-width: 760px) {
+  #contenido {
+    padding-top: 66px;
+  }
+
+  #contenido > .expo-wrap:first-child {
+    margin-top: -66px;
+  }
+
+  .scroll-zipper {
+    top: 66px;
+  }
+
+  .zip-stage {
+    height: 333svh;
+  }
+
+  .zip-anchor {
+    top: calc(233svh + 130px);
+  }
+
+  .intro-reveal {
+    padding: 78px 14px var(--intro-foot);
+  }
+
+  /* En móvil la etiqueta ocupa el ancho y tapa la cremallera por completo. */
+  .zip-copy {
+    right: 14px;
+    left: 14px;
+    width: auto;
+    padding: 40px 20px 18px;
+    transform: translateY(calc(var(--zip, 0) * -180px)) rotate(-1deg);
+  }
+
+  .zip-copy::after {
+    height: 70px;
+  }
+
+  .zip-lede {
+    font-size: 14px;
+  }
+
+  .zip-handle-hint {
+    top: 52px;
+    right: calc(50% + 30px);
+    width: 116px;
+    border-radius: 16px;
+    line-height: 1.3;
+    text-align: center;
+    white-space: normal;
+  }
+
+  .zip-hint {
+    display: none;
+  }
+
+  .zip-tag-foot {
+    justify-content: flex-end;
+    margin-top: 16px;
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hud-blink {
+    animation: none !important;
+  }
+}

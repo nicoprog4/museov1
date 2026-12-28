@@ -1,0 +1,96 @@
+/* ---------- Parrilla: el monoplaza en su sala ---------- */
+
+.parrilla { position: absolute; inset: 0; --ancho: min(86cqw, 130cqh); }
+
+.parrilla .piso { position: absolute; inset: 72% 0 0; background: var(--piso); }
+
+.anio { position: absolute; top: clamp(10px, 6cqh, 72px); right: 0; left: 0; text-align: center; }
+.anio b { display: block; font-size: min(22cqw, 25cqh); font-weight: 600; letter-spacing: -0.05em; line-height: 0.95; }
+.anio span { color: var(--gris); font-size: clamp(14px, 1.7cqw, 20px); }
+
+.puesto { position: absolute; z-index: 2; bottom: 12%; left: 50%; width: var(--ancho); pointer-events: none; translate: -50% 0; }
+.carro { position: relative; aspect-ratio: 1274 / 399; }
+.carro img, .casco, .sombra { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* Quita un hilo suelto del recorte, junto a la llanta izquierda. */
+.carro > img { clip-path: polygon(4.4% 0, 100% 0, 100% 100%, 6% 100%, 6% 70%, 4.4% 66%); }
+.sombra { overflow: visible; opacity: 0.55; }
+.carro .casco { overflow: visible; }
+
+.huella {
+  position: absolute;
+  right: 62%;
+  bottom: 1%;
+  width: 60vw;
+  height: 5%;
+  background: #8b8b87;
+  clip-path: polygon(0 40%, 100% 0, 100% 70%, 0 75%);
+  opacity: 0.4;
+  transform-origin: 0 50%;
+}
+.humo i { position: absolute; bottom: -2%; left: 20%; width: 11%; aspect-ratio: 1; border-radius: 50%; background: #c9c9c4; opacity: 0; }
+
+.parrilla[data-llega] .carro { animation: derrapa 1500ms 250ms backwards; }
+.parrilla[data-llega] .huella { animation: marca 900ms 250ms ease-out backwards; }
+.parrilla[data-llega] .humo i { animation: humo 1100ms 700ms ease-out; }
+.parrilla[data-llega] .humo i:nth-child(2) { left: 10%; animation-delay: 820ms; }
+.parrilla[data-llega] .humo i:nth-child(3) { left: 30%; animation-delay: 940ms; }
+.parrilla[data-llega] .humo i:nth-child(4) { left: 3%; animation-delay: 1060ms; }
+@keyframes derrapa {
+  0% { transform: translateX(-120vw) rotate(-3deg); animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1); }
+  58% { transform: translateX(3.5%) rotate(2.2deg); animation-timing-function: ease-in-out; }
+  78% { transform: translateX(-1%) rotate(-0.7deg); animation-timing-function: ease-in-out; }
+}
+@keyframes marca { from { transform: scaleX(0); } }
+@keyframes humo {
+  0% { opacity: 0; transform: scale(0.3); }
+  25% { opacity: 0.55; }
+  100% { opacity: 0; transform: translate(-70%, -90%) scale(2.1); }
+}
+.parrilla[data-sale] .carro { animation: arranca 750ms cubic-bezier(0.6, 0, 0.9, 0.5) forwards; }
+@keyframes arranca {
+  18% { transform: translateX(-1.6%) rotate(0.6deg); }
+  100% { transform: translateX(130vw) rotate(-1deg); }
+}
+
+/* ---------- Pista ---------- */
+
+.pista { position: absolute; inset: 0; outline: none; touch-action: none; user-select: none; -webkit-user-select: none; }
+.simulador:not([data-quieto]) .pista { animation: abre 420ms var(--sale); }
+@keyframes abre { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0); } }
+.lienzo { position: absolute; inset: 0; width: 100%; height: 100%; cursor: ew-resize; touch-action: none; }
+
+.tablero { position: absolute; top: clamp(10px, 3cqh, 24px); left: clamp(12px, 3cqw, 32px); display: flex; gap: 1px; pointer-events: none; }
+.dial { display: grid; min-width: clamp(88px, 12cqw, 132px); padding: 8px 14px; background: var(--blanco); }
+.rotulo { color: var(--gris); font-size: 14px; line-height: 1.2; }
+.dial b { font-size: clamp(22px, 3.4cqw, 36px); font-variant-numeric: tabular-nums; font-weight: 600; line-height: 1.15; }
+
+.semaforo { display: flex; gap: clamp(6px, 1cqw, 12px); padding: clamp(8px, 1cqw, 12px); border-radius: var(--radio); background: var(--tinta); }
+.semaforo span { width: clamp(24px, 4.4cqw, 44px); aspect-ratio: 1; border-radius: 50%; background: #3a3a3a; }
+.semaforo span[data-prendida] { background: #f0333a; }
+.largada { position: absolute; top: clamp(84px, 17cqh, 130px); left: 50%; pointer-events: none; translate: -50% 0; }
+
+.pausa { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 20px; background: rgb(255 255 255 / 0.9); }
+.pausa h3 { font-size: clamp(26px, 5cqw, 48px); text-align: center; }
+
+/* ---------- Meta ---------- */
+
+.meta { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; padding: 16px var(--lado); background: var(--papel); text-align: center; }
+.simulador:not([data-quieto]) .meta { animation: aparece 500ms; }
+@keyframes aparece { from { opacity: 0; } }
+.meta h3 { font-size: clamp(18px, 2.6cqw, 28px); }
+.tiempo { color: var(--rojo); font-size: min(30cqw, 40cqh); font-variant-numeric: tabular-nums; font-weight: 600; letter-spacing: -0.05em; line-height: 1.05; white-space: nowrap; }
+.tiempo small { font-size: 0.35em; letter-spacing: 0; }
+.detalle { display: flex; gap: clamp(24px, 6cqw, 72px); }
+.detalle dt { color: var(--gris); font-size: 15px; }
+.detalle dd { font-size: clamp(19px, 2.4cqw, 26px); font-weight: 600; }
+.nota { max-width: 32em; margin-top: clamp(8px, 4cqh, 32px); color: var(--gris); font-size: 15px; line-height: 1.5; text-wrap: balance; }
+
+@media (max-aspect-ratio: 1 / 1) { .parrilla { --ancho: min(106cqw, 150cqh); } .puesto { bottom: 16%; } }
+
+@media (max-height: 520px) and (min-aspect-ratio: 1 / 1) {
+  .dial { padding: 4px 10px; }
+  .largada { top: 76px; }
+  .detalle dt, .nota { font-size: 14px; }
+}
+
+.simulador[data-quieto] :is(.carro, .huella, .humo i) { animation: none; }

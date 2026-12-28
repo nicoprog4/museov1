@@ -1,0 +1,314 @@
+.sala {
+  /* La foto siempre cubre la escena. */
+  --alto: max(100cqh, 100cqw / 1.5367);
+  --centro: 48cqh; /* altura a la que quedan los morrales */
+  --px: calc(var(--alto) / 941); /* un píxel de la imagen, en pantalla */
+
+  background: #101010;
+  color: var(--blanco);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.sala[data-fase="busca"] { cursor: none; }
+
+.sala :focus-visible { outline-color: var(--blanco); }
+
+.mundo {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+
+.mundo[data-morrales] { pointer-events: none; }
+.mundo:not([data-morrales]) .galeria { overflow: clip; }
+
+.galeria {
+  position: absolute;
+  top: clamp(100cqh - var(--alto), var(--centro) - var(--alto) * 0.53, 0px);
+  left: 0;
+  width: calc(var(--px) * 1446);
+  height: var(--alto);
+}
+
+/* ---------- La galería a oscuras ---------- */
+
+.penumbra {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  opacity: 0.1;
+}
+
+.foto {
+  position: absolute;
+  top: 0;
+  left: calc(var(--px) * -226);
+  width: calc(var(--px) * 1672);
+  max-width: none;
+  height: 100%;
+}
+
+.haz {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  transition: opacity 500ms;
+  will-change: transform;
+}
+
+.sala:not([data-fase="busca"]) .haz { opacity: 0 !important; }
+
+/* Foco del techo: círculo sobre el morral y cono que baja desde la vitrina. */
+.foco::before,
+.foco::after,
+.vitrina {
+  position: absolute;
+  background: var(--foto) no-repeat;
+  background-size: calc(var(--px) * 1672) calc(var(--px) * 941);
+  pointer-events: none;
+}
+
+.foco {
+  --ancho: 250;
+  position: absolute;
+  top: calc(var(--px) * 90);
+  width: calc(var(--px) * var(--ancho));
+  height: calc(var(--px) * 560);
+  opacity: 0;
+  pointer-events: none;
+  translate: -50% 0;
+}
+
+.foco::before,
+.foco::after {
+  inset: 0;
+  background-position: calc(var(--px) * (var(--ancho) / 2 - var(--x))) calc(var(--px) * -90);
+  content: "";
+}
+
+.foco::before {
+  -webkit-mask-image: radial-gradient(circle calc(var(--px) * 122) at 50% calc(var(--px) * 408), #000 72%, transparent);
+  mask-image: radial-gradient(circle calc(var(--px) * 122) at 50% calc(var(--px) * 408), #000 72%, transparent);
+}
+
+.foco::after {
+  -webkit-mask-image:
+    conic-gradient(from 159deg at 50% -8%, transparent, #000 9deg 33deg, transparent 42deg),
+    linear-gradient(transparent 8%, rgb(0 0 0 / 0.8) 55%, transparent 78%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    conic-gradient(from 159deg at 50% -8%, transparent, #000 9deg 33deg, transparent 42deg),
+    linear-gradient(transparent 8%, rgb(0 0 0 / 0.8) 55%, transparent 78%);
+  mask-composite: intersect;
+}
+
+.foco[data-prendido] { opacity: 1; animation: prende 700ms linear; }
+.foco[data-ayuda] { opacity: 0; animation: titila 2.4s linear; }
+
+@keyframes prende {
+  0% { opacity: 0; }
+  10% { opacity: 0.9; }
+  20% { opacity: 0.2; }
+  34% { opacity: 1; }
+  44% { opacity: 0.5; }
+  60%, 100% { opacity: 1; }
+}
+
+@keyframes titila {
+  0%, 30%, 45%, 75%, 100% { opacity: 0; }
+  12%, 18%, 56%, 62% { opacity: 0.34; }
+}
+
+.vitrina {
+  top: 0;
+  height: 100%;
+  background-position: calc(var(--px) * var(--x) * -1) 0;
+  /* Un pelo de más para que no se vea la unión. */
+  padding-right: 1px;
+  box-sizing: content-box;
+  animation: prende 600ms calc(700ms + var(--i) * 150ms) linear backwards;
+}
+
+/* Sombra fija detrás de los textos; también funde el borde de la foto con el muro. */
+.velo {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent 62%, rgb(16 16 16 / 0.94) 84%);
+  pointer-events: none;
+}
+
+/* ---------- Personajes ---------- */
+
+.morral {
+  position: absolute;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 18px;
+  background: none;
+  color: var(--blanco);
+  cursor: inherit;
+  pointer-events: auto;
+  touch-action: none;
+  translate: -50% -50%;
+}
+
+.anillo,
+.destello {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(var(--px) * 222);
+  overflow: visible;
+  pointer-events: none;
+  translate: -50% -50%;
+}
+
+.anillo circle {
+  fill: none;
+  stroke: var(--blanco);
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  stroke-linecap: round;
+  stroke-width: 4.5;
+  opacity: 0;
+  transform: rotate(-90deg);
+  transform-origin: 50% 50%;
+}
+
+.morral[data-hallado] .anillo { opacity: 0; transition: opacity 500ms 200ms; }
+
+.destello {
+  fill: none;
+  stroke: var(--blanco);
+  stroke-linecap: round;
+  stroke-width: 4;
+  opacity: 0;
+  animation: destella 800ms var(--sale);
+}
+
+@keyframes destella {
+  0% { opacity: 1; transform: scale(0.7); }
+  50% { opacity: 1; }
+  100% { opacity: 0; transform: scale(1.5) rotate(12deg); }
+}
+
+/* ---------- Flechas de los bordes ---------- */
+
+.flecha {
+  position: absolute;
+  top: calc(50% - 18px);
+  width: 36px;
+  height: 36px;
+  padding: 7px;
+  border-radius: 50%;
+  background: var(--blanco);
+  color: var(--tinta);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 300ms;
+}
+
+.flecha svg { display: block; width: 100%; }
+.flecha[data-lado="izq"] { left: 8px; rotate: 180deg; }
+.flecha[data-lado="der"] { right: 8px; }
+.sala:not([data-fase="busca"]) .flecha { visibility: hidden; }
+
+/* ---------- Lista de personajes ---------- */
+
+.pie { position: absolute; right: 0; bottom: clamp(12px, 3cqh, 28px); left: 0; pointer-events: none; }
+
+.lista { display: flex; justify-content: center; gap: clamp(8px, 3.6cqw, 48px); }
+
+.lista li {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.cara {
+  --t: clamp(44px, 9cqh, 68px);
+  --k: calc(var(--t) / var(--d));
+  position: relative;
+  width: var(--t);
+  height: var(--t);
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--foto) no-repeat #2a2833;
+  background-position: calc(var(--k) * var(--cx) * -1) calc(var(--k) * var(--cy) * -1);
+  background-size: calc(var(--k) * 1672) calc(var(--k) * 941);
+  filter: grayscale(1) brightness(0.42);
+  transition: filter 500ms;
+}
+
+.lista li[data-hallado] .cara { filter: none; outline: 3px solid var(--rojo); outline-offset: 2px; }
+.sala:not([data-quieto]) .lista li[data-hallado] .cara { animation: salta 600ms var(--rebote); }
+
+@keyframes salta { from { transform: scale(0.6); } }
+
+/* ---------- Franja con las marcas ---------- */
+
+.marquesina {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: #101010;
+  animation: sube 700ms var(--sale);
+  pointer-events: none;
+}
+@keyframes sube { from { transform: translateY(100%); } }
+
+.ventana { overflow: hidden; }
+
+.cinta {
+  display: flex;
+  width: max-content;
+  align-items: center;
+  padding: clamp(12px, 3cqh, 26px) 0;
+}
+
+.sala[data-activa]:not([data-quieto]) .cinta { animation: pasa 38s linear infinite; }
+@keyframes pasa { to { transform: translateX(-50%); } }
+
+.logo {
+  /* Área parecida para todos: ancho = lado × √r, alto = lado ÷ √r. */
+  --lado-logo: clamp(40px, 8cqh, 64px);
+  position: relative;
+  width: calc(var(--lado-logo) * sqrt(var(--r)));
+  height: calc(var(--lado-logo) / sqrt(var(--r)));
+  margin-right: clamp(28px, 4vw, 60px);
+}
+
+.logo img { object-fit: contain; }
+
+.sala[data-quieto] .cinta { width: 100%; flex-wrap: wrap; justify-content: center; gap: 10px 26px; }
+.sala[data-quieto] .logo { --lado-logo: clamp(28px, 5cqh, 42px); margin: 0; }
+
+@media (max-aspect-ratio: 1 / 1) {
+  .sala { --centro: 44cqh; }
+  .lista li { font-size: 14px; }
+}
+
+@media (max-width: 480px) {
+  .lista { justify-content: space-between; padding: 0 12px; gap: 4px; }
+  .lista li { font-size: 13px; }
+}
+
+@media (max-height: 520px) and (min-aspect-ratio: 1 / 1) {
+  .lista li { font-size: 13px; gap: 3px; }
+  .cara { --t: 36px; }
+}
+
+.sala[data-quieto] :is(.foco, .vitrina, .destello, .marquesina) { animation: none; }
+.sala[data-quieto] .foco { transition: opacity 400ms; }
+.sala[data-quieto] .foco[data-ayuda] { opacity: 0.3; }

@@ -2,6 +2,12 @@
 
 Experiencia editorial y responsive construida con Next.js, React y TypeScript. El recorrido tiene cuatro salas: historia de la marca, Colombia en los Juegos Olímpicos, diseño y colaboraciones, y objetos con historia.
 
+## Dos sitios en este proyecto
+
+- **Oficial:** `npm run dev` → http://localhost:3000. Código en `src/sitios/oficial/`. El resto de este documento habla de él.
+- **Beta:** `npm run dev:beta` → http://localhost:3001. Código en `src/sitios/beta/`, con su propia guía (`GUIA.md`).
+- Cómo publicar cada uno: [DESPLEGAR.md](DESPLEGAR.md).
+
 ## Desarrollo
 
 ```bash
@@ -11,15 +17,15 @@ npm run dev
 
 ## Sistema visual y estructura
 
-- La base visual es blanca y negra, con rojo y amarillo reservados para llamadas a la acción, estados y pequeños acentos. Los tokens están en `src/app/globals.css`.
-- Las fuentes Manrope y DM Sans se sirven con `next/font` desde `src/app/layout.tsx`.
-- `src/app/page.tsx` conserva la página editorial como Server Component. El carrusel y el formulario interactivo viven en `src/app/room-carousel.tsx` y `src/app/reservation-form.tsx`.
-- Las fichas de exhibición se editan en `src/app/content.ts`; las imágenes locales están en `public/images/archive/`.
+- La base visual es blanca y negra, con rojo y amarillo reservados para llamadas a la acción, estados y pequeños acentos. Los tokens están en `src/sitios/oficial/globals.css`.
+- Las fuentes Manrope y DM Sans se sirven con `next/font` desde `src/sitios/oficial/layout.tsx`.
+- `src/sitios/oficial/page.tsx` conserva la página editorial como Server Component. El carrusel y el formulario interactivo viven en `src/sitios/oficial/room-carousel.tsx` y `src/sitios/oficial/reservation-form.tsx`.
+- Las fichas de exhibición se editan en `src/compartido/content.ts`; las imágenes locales están en `public/images/archive/`.
 - No se presentan cifras de ventas ni tasas de conversión: requieren acceso a analítica real y una comparación controlada.
 
 ## Curaduría, imágenes y fuentes
 
-- Las salas y sus fichas se centralizan en `src/app/content.ts`; los controles de carrusel están en `src/app/page.tsx`.
+- Las salas y sus fichas se centralizan en `src/compartido/content.ts`; los controles de carrusel están en `src/sitios/oficial/page.tsx`.
 - Las cinco imágenes compartidas por el usuario se copiaron a `public/images/archive/` y se usan como material de referencia. La imagen titulada como concepto Gemini y la propuesta de sala no son documentación de una tienda o exposición existente.
 - El anuncio de accesorios y la campaña outdoor están pendientes de cotejo con el archivo TOTTO para validar año, autoría y detalles de producto.
 - La fotografía de Bogotá es de NASA Astronauts, tomada desde la ISS (ISS028-E-43831), de dominio público: [ficha Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Bogota,_Colombia.jpg).
@@ -33,29 +39,29 @@ npm run dev
 
 ## Solicitudes de grupos
 
-El formulario no almacena ni envía datos todavía y el botón permanece deshabilitado. Para habilitar el correo, configura `reservationEmail` en `src/app/page.tsx` con la dirección oficial autorizada y cambia `privacyNoticePublished` solo después de publicar el aviso de privacidad aprobado. En producción, se recomienda conectar un endpoint propio y validar los datos en servidor.
+El formulario no almacena ni envía datos todavía y el botón permanece deshabilitado. Para habilitar el correo, configura `reservationEmail` en `src/sitios/oficial/page.tsx` con la dirección oficial autorizada y cambia `privacyNoticePublished` solo después de publicar el aviso de privacidad aprobado. En producción, se recomienda conectar un endpoint propio y validar los datos en servidor.
 
 ## Experiencia visual (v2): cremallera, mostrador 3D y capa de movimiento
 
 ### Recorrido
-1. **Cremallera** (`src/app/experience/zipper-hero.tsx`): un `<canvas>` dibuja nailon balístico con una cremallera amarilla y un tirador rojo TOTTO. El scroll baja el cursor y las mitades se abren en V (con muelle, sombra proyectada y luz que sigue al puntero). El `h1` y el botón «Abrir la cremallera» están en el DOM.
-2. **Mostrador** (`src/app/experience/showroom.tsx`): piezas 3D en formato **glTF/GLB** con [`<model-viewer>` de Google](https://modelviewer.dev/), giro automático sobre podio, arrastre para rotar y botón AR (Scene Viewer en Android, Quick Look en iOS, WebXR).
-3. **Capa de movimiento** (`src/app/experience/motion-layer.tsx`): revelados al entrar en pantalla, barrido «rayos X» en las imágenes, cremallera de progreso bajo el header, cinta transportadora que acelera con el scroll y etiquetas de equipaje con el estado de procedencia de cada ficha.
+1. **Cremallera** (`src/sitios/oficial/experience/zipper-hero.tsx`): un `<canvas>` dibuja nailon balístico con una cremallera amarilla y un tirador rojo TOTTO. El scroll baja el cursor y las mitades se abren en V (con muelle, sombra proyectada y luz que sigue al puntero). El `h1` y el botón «Ingresa Aquí» están en el DOM.
+2. **Mostrador** (`archivo/mostrador/showroom.tsx`): piezas 3D en formato **glTF/GLB** con [`<model-viewer>` de Google](https://modelviewer.dev/), giro automático sobre podio, arrastre para rotar y botón AR (Scene Viewer en Android, Quick Look en iOS, WebXR).
+3. **Capa de movimiento** (`src/sitios/oficial/experience/motion-layer.tsx`): revelados al entrar en pantalla, barrido «rayos X» en las imágenes, cremallera de progreso bajo el header, cinta transportadora que acelera con el scroll y etiquetas de equipaje con el estado de procedencia de cada ficha.
 
 ### Metodología frontend
-- **Capas de CSS** en `src/app/experience.css`: tokens (easing, duraciones, color) → primitivas HUD → cromo global → escenas → revelados → responsive y movimiento reducido.
+- **Capas de CSS** en `src/sitios/oficial/experience.css`: tokens (easing, duraciones, color) → primitivas HUD → cromo global → escenas → revelados → responsive y movimiento reducido.
 - **Server first**: `page.tsx` sigue siendo un Server Component. Solo son cliente las islas interactivas: cremallera, mostrador y capa de movimiento.
 - **Sin librerías de animación**: se usan `requestAnimationFrame`, IntersectionObserver, la Web Animations API y transiciones CSS. Los efectos se escriben como variables CSS (`--zip`, `--scroll`).
 - **Mejora progresiva**: sin JS el contenido se ve completo. Con `prefers-reduced-motion` no hay lienzo ni scroll largo; el mostrador se muestra directamente.
 - **Procedencia como diseño**: las etiquetas muestran «FUENTE PÚBLICA / MATERIAL APORTADO / POR CONFIRMAR».
 
 ### Modelos 3D
-Los GLB de `public/models/` son **ilustrativos**: se generaron con primitivas de three.js mediante `node scripts/generate-luggage.mjs`. No son escaneos ni productos TOTTO. Para usar modelos oficiales, reemplaza los archivos (conservando el nombre) o edita `src/app/experience/luggage.ts`. No se muestran precios, medidas ni referencias.
+Los GLB de `archivo/mostrador/models/` son **ilustrativos**: se generaron con primitivas de three.js mediante `node archivo/mostrador/generate-luggage.mjs`. No son escaneos ni productos TOTTO. Para usar modelos oficiales, reemplaza los archivos (conservando el nombre) o edita `archivo/mostrador/luggage.ts`. No se muestran precios, medidas ni referencias.
 
 ## Museo blanco (v3): paleta, salas y preferencias de visita
 
 ### Dónde cambiar los colores
-**Todos los colores viven en `src/app/theme.css`** (un solo bloque `:root`). Ejemplos:
+**Todos los colores viven en `src/sitios/oficial/theme.css`** (un solo bloque `:root`). Ejemplos:
 
 | Quiero… | Cambia |
 |---|---|
@@ -81,3 +87,58 @@ Pestaña en el borde izquierdo (`experience/visit-panel.tsx`, popover nativo). O
 - **Texto:** normal o grande.
 
 Se guarda en `localStorage` y se aplica antes del primer pintado (`prefsBootScript` en `layout.tsx`).
+
+## Versión PPTX (v4): la web sigue la presentación «Página web museo_dic 2026_v3»
+
+El contenido oficial (textos, logo, fotos, fechas, aliados, correo) sale de la presentación y vive en `src/compartido/content.ts`. La versión anterior (salas de archivo) quedó en GitHub con la etiqueta `v1.0`.
+
+### Recorrido de la página
+1. **Cremallera** (`experience/zipper-hero.tsx`): la etiqueta tejida lleva el logo Totto Factory; al abrir, aparece el **mostrador 3D** (`archivo/mostrador/showroom.tsx`).
+2. **Museo TOTTO** (`#museo`): texto de introducción + **tablero de salidas** del calendario 2027 (`experience/departure-board.tsx`; el estado se calcula con la fecha del visitante).
+3. **Seis exposiciones**, con una barra fija de navegación (`experience/exhibition-nav.tsx`): Olímpicos, Morrales icónicos, Licencias, Colaboraciones, Simulador y Tienda. Las vitrinas se abren en un lightbox (`experience/vitrine-gallery.tsx`), las licencias pasan en una cinta de logos y el simulador usa el panel con bordillo.
+4. **Planea tu visita** (`#visita`), con la foto de la tienda y el mapa enlazado a Google Maps. Luego **Grupos**, **Aliados**, **Preguntas frecuentes** y el pie «CONTÁCTANOS.».
+
+### Imágenes
+Todas están en `public/images/museo/`, con las subcarpetas `licencias/` y `aliados/`. Para cambiar una foto, reemplaza el archivo con el mismo nombre o edita la ruta en `content.ts`.
+
+### Pendiente con la marca
+- Un logo en SVG o en PNG de alta resolución: el actual se recortó de la presentación.
+- Contenido para «Concurso» e «Historias», que hoy aparecen como «Pronto».
+- El correo oficial de reservas y el aviso de privacidad, para activar el formulario de grupos.
+
+### Portada: frente de morral + etiqueta colgante
+La cremallera ya no va sobre tela negra: es el frente de un morral TOTTO rojo. El título cuelga en una etiqueta blanca de producto, con ojal, cordón, referencia y código de barras. Los colores se cambian en `src/sitios/oficial/theme.css`, sin tocar el código:
+
+| Variable | Qué pinta | Valor actual |
+|---|---|---|
+| `--fabric` | nailon de la tela | `#d71920` (rojo TOTTO) |
+| `--zip-tape` | cinta de la cremallera | `#111111` |
+| `--zip-teeth` | dientes | `#ffc72c` |
+| `--zip-pull` | tirador «TOTTO» | `#111111` |
+| `--tag` | etiqueta del título | `#ffffff` |
+
+El lienzo lee estos valores al cargar la página. El texto del tirador cambia solo a claro u oscuro según el color.
+
+## v5: interfaz blanca, nuevo orden y nada que se mueva solo
+- **Orden de la página:**
+  1. Cremallera.
+  2. Detrás de la cremallera, «Museo TOTTO» con el calendario (`FitBox` lo escala para que quepa en cualquier pantalla).
+  3. Mostrador 3D (`#mostrador`).
+  4. Exposiciones.
+- El enlace «Museo» del menú baja hasta el punto en que la cremallera ya está abierta (`.zip-anchor`).
+- **Todo en blanco, sin sombras ni marcos.** Solo la tela de la cremallera y el mostrador conservan su color. `--gallery-shadow` está en `none` en `theme.css`.
+- **Mismo encuadre para todas las exposiciones:** 4:3.
+- **Licencias:** logos quietos y flechas para pasarlos (`experience/logo-carousel.tsx`). Los archivos son blancos y se muestran en negro.
+- **Simulador:** la franja roja y blanca ya no se mueve.
+- **Aliados y licencias** se ven con el mismo peso visual. Los archivos se recortaron sin márgenes y `experience/logo-size.ts` les da a todos la misma área.
+
+## v6: sin mostrador, fotos completas y logos sin recuadro
+Lo que sigue reemplaza lo dicho en las versiones anteriores:
+- **Mostrador 3D:** archivado en `archivo/mostrador/`, con su guía para reactivarlo. En `page.tsx` quedó comentado.
+- **Fotos de exposiciones:** cada una conserva su proporción y no se recorta. Al cambiar una foto, actualiza `imageWidth` e `imageHeight` en `content.ts`. Ya no hay parallax.
+- **Números de sala:** van en su propia fila, encima del contenido.
+- **Simulador:** vuelve el panel negro redondeado. Colores en `theme.css` (`--panel*`).
+- **Franja «Planea tu visita / Flagship Store…»:** quieta y en grises (`--strip-*`).
+- **Aliados y licencias:** solo el logo. Los originales de Compensar, Hyatt Place y Marvel, que traían fondo propio, están en `archivo/logos-originales/`.
+- **Disney:** `licencias/disney-letras.png` (sin el «+»); el archivo de Disney+ quedó en `archivo/logos-originales/disney-plus.png`.
+- **1987:** la etiqueta de la cremallera se dibuja en `drawLabel` (`zipper-hero.tsx`), solo con el año, en DM Serif Display y el color `--fabric`.

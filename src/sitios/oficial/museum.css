@@ -1,0 +1,1629 @@
+/* =====================================================================
+   MUSEO TOTTO · PÁGINA (estructura de la presentación Totto Factory)
+   Los colores salen de theme.css. Aquí solo hay forma, ritmo y luz.
+   1. Preferencias de visita (movimiento, texto)
+   2. Header con logo Totto Factory
+   3. Introducción «MUSEO TOTTO» + tablero de salidas
+   4. Barra de exposiciones (fija)
+   5. Exposición: número, marco, placa, texto
+   6. Vitrinas + vista ampliada
+   7. Licencias (flechas) · Simulador
+   8. Planea tu visita · grupos · aliados · preguntas · pie
+   9. Panel «Tu visita»
+   10. Responsive
+   ===================================================================== */
+
+/* ---------- 1. Preferencias ---------- */
+
+html {
+  scroll-padding-top: 150px;
+  /* Pie reservado bajo «Museo TOTTO» + calendario; la barra de salas sube a ocuparlo. */
+  --intro-foot: 32svh;
+  --intro-gap: 36px;
+  --expo-nav-height: 58px;
+}
+
+@media (max-width: 1100px) {
+  html {
+    --intro-foot: 150px;
+    --intro-gap: 24px;
+  }
+}
+
+html.lenis {
+  scroll-behavior: auto !important;
+}
+
+html[data-motion="reduced"] *,
+html[data-motion="reduced"] *::before,
+html[data-motion="reduced"] *::after {
+  scroll-behavior: auto !important;
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+
+html[data-text="large"] :is(.museum-intro, .expo-list, .plan, .groups, .allies, .faq, .site-footer) {
+  zoom: 1.14;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- 2. Header ---------- */
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+}
+
+.brand-logo {
+  width: auto;
+  height: 48px;
+  transition: filter var(--dur-base) var(--ease-out);
+}
+
+html[data-zone="dark"] .brand-logo {
+  filter: brightness(0) invert(1);
+}
+
+.desktop-nav {
+  align-items: center;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.nav-soon {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  opacity: 0.45;
+  cursor: default;
+}
+
+.nav-soon small {
+  padding: 2px 6px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 8px;
+  letter-spacing: 0.1em;
+}
+
+/* ---------- 3. Introducción ---------- */
+
+/* Vive detrás de la cremallera (ver .intro-reveal en experience.css):
+   texto a la izquierda, calendario a la derecha; en pantallas angostas, apilado. */
+.museum-intro {
+  display: grid;
+  width: min(1320px, 100%);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: clamp(32px, 4vw, 72px);
+}
+
+.museum-intro .eyebrow {
+  color: var(--muted);
+}
+
+.museum-intro h2 {
+  margin: 18px 0 22px;
+  font-family: var(--font-display);
+  font-size: clamp(48px, 6vw, 112px);
+  font-weight: 300;
+  letter-spacing: -0.04em;
+  line-height: 0.95;
+}
+
+.museum-intro h2 strong {
+  font-weight: 800;
+}
+
+.museum-intro-text {
+  max-width: 580px;
+  margin: 0;
+  color: var(--muted);
+  font-size: clamp(16px, 1.3vw, 19px);
+  line-height: 1.6;
+}
+
+/* Tablero de salidas (split-flap), en versión blanca */
+
+.board {
+  padding: 26px clamp(18px, 2.4vw, 34px) 16px;
+  border: 1px solid var(--ink);
+  border-radius: 20px;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.board-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.board .hud-label {
+  color: var(--ink);
+}
+
+.board-gate {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.board table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.board th {
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--ink);
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+}
+
+.board td {
+  padding: 13px 8px;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: clamp(13px, 1vw, 15px);
+  letter-spacing: 0.02em;
+}
+
+.board tr:last-child td {
+  border-bottom: 0;
+}
+
+.board td:first-child a {
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+}
+
+/* Toda la fila lleva a la sala: es más fácil de tocar que solo el nombre. */
+.board tbody tr {
+  position: relative;
+}
+
+.board tbody tr:hover {
+  background: var(--surface);
+}
+
+.board td:first-child a::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+.board td:first-child a:hover {
+  color: var(--brand-red);
+}
+
+.flap {
+  white-space: pre;
+}
+
+/* El estado es un dato, no un botón: texto con un punto de color, sin caja. */
+.board-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 14px;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+.board-status::before {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 auto;
+  border: 1.5px solid var(--dot, var(--muted));
+  border-radius: 50%;
+  background: var(--dot, transparent);
+  content: "";
+}
+
+.board-status--now { --dot: var(--brand-yellow); font-weight: 700; }
+.board-status--next { --dot: var(--brand-red); font-weight: 700; }
+.board-status--always { --dot: var(--ink); }
+.board-status--done { color: var(--muted); }
+
+@media (max-width: 1100px) {
+  .museum-intro {
+    width: min(760px, 100%);
+    grid-template-columns: 1fr;
+    gap: 28px;
+    text-align: center;
+  }
+
+  .museum-intro .eyebrow {
+    justify-content: center;
+  }
+
+  .museum-intro-text {
+    margin: 0 auto;
+  }
+
+  .board {
+    text-align: left;
+  }
+}
+
+/* ---------- 4. Barra de exposiciones ---------- */
+
+.expo-wrap {
+  position: relative;
+}
+
+.expo-nav {
+  position: sticky;
+  z-index: 8;
+  top: 96px;
+  /* Doble ancla: «bottom» la deja quieta bajo el calendario mientras se abre la cremallera;
+     al seguir bajando sube con la página y «top» la fija bajo el menú. */
+  bottom: calc(var(--intro-foot) - var(--intro-gap) - var(--expo-nav-height));
+  height: var(--expo-nav-height);
+  margin-top: calc(var(--intro-gap) - var(--intro-foot));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 0 4vw;
+  pointer-events: none;
+}
+
+.zip-stage:not(.is-static, [data-lit]) + .expo-nav {
+  visibility: hidden;
+}
+
+.zip-stage.is-static + .expo-nav {
+  bottom: auto;
+}
+
+.expo-nav-label {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.94);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.expo-nav ol {
+  display: flex;
+  margin: 0;
+  padding: 6px;
+  overflow-x: auto;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.94);
+  list-style: none;
+  backdrop-filter: blur(10px);
+  pointer-events: auto;
+  scrollbar-width: none;
+}
+
+.expo-nav li + li {
+  border-left: 1px solid var(--line);
+}
+
+.expo-nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 clamp(12px, 1.5vw, 22px);
+  border-radius: 999px;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background var(--dur-fast) ease, color var(--dur-fast) ease;
+}
+
+.expo-nav a:hover {
+  background: var(--surface);
+}
+
+.expo-nav a[aria-current="location"] {
+  background: var(--brand-yellow);
+  color: var(--ink);
+}
+
+.expo-nav-index {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.expo-nav a[aria-current="location"] .expo-nav-index {
+  color: var(--ink);
+}
+
+/* ---------- 5. Exposición ---------- */
+
+.expo {
+  position: relative;
+  padding: 44px 8vw 110px;
+}
+
+.expo + .expo {
+  border-top: 1px solid var(--line);
+}
+
+/* Cabecera de sala: ficha a la izquierda y número a la derecha, en su propia
+   fila. Así ni la foto, ni el título, ni el panel negro tapan el número. */
+.expo-head {
+  display: flex;
+  max-width: 1240px;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  margin: 0 auto 32px;
+}
+
+.expo-number {
+  color: transparent;
+  font-family: var(--font-display);
+  font-size: clamp(76px, 9vw, 136px);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 0.8;
+  pointer-events: none;
+  -webkit-text-stroke: 1.5px rgba(17, 17, 17, 0.32);
+}
+
+.expo-split {
+  display: grid;
+  max-width: 1240px;
+  margin: 0 auto;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(32px, 5vw, 76px);
+}
+
+.expo-visual {
+  margin: 0;
+}
+
+/* Cada foto conserva su proporción: nunca se recorta. */
+.expo-image {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.expo-plaque {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.expo-plaque span {
+  color: var(--brand-red);
+  font-weight: 600;
+}
+
+/* El título se mide contra su columna: así ninguna palabra se parte. */
+.expo-copy {
+  container-type: inline-size;
+}
+
+.expo-copy h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(34px, 11.8cqi, 64px);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 1;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+
+.expo-dates {
+  margin: 14px 0 26px;
+  color: var(--muted);
+  font-size: 16px;
+}
+
+.expo-text {
+  max-width: 560px;
+  margin: 0 0 18px;
+  font-size: clamp(16px, 1.25vw, 18px);
+  line-height: 1.65;
+}
+
+/* El sello TOTTO × COC mide 571 px: no se amplía para que no se vea borroso. */
+.expo--olimpicos .expo-image {
+  max-width: 571px;
+  margin-inline: auto;
+}
+
+/* ---------- 6. Vitrinas (fondo blanco) ---------- */
+
+.vitrine-hall {
+  max-width: 1240px;
+  margin: 80px auto 0;
+}
+
+.vitrine-grid {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(14px, 2vw, 28px);
+  list-style: none;
+}
+
+.vitrine-glass {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1637 / 961;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: var(--surface);
+  cursor: zoom-in;
+}
+
+.vitrine-image {
+  object-fit: cover;
+  transition: transform 900ms var(--ease-out);
+}
+
+.vitrine-glass:hover .vitrine-image,
+.vitrine-glass:focus-visible .vitrine-image {
+  transform: scale(1.04);
+}
+
+.vitrine-zoom {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: 50%;
+  background: #fff; /* siempre visible: en pantallas táctiles no existe el «hover» */
+  color: var(--ink);
+  font-size: 20px;
+  transition: background var(--dur-fast) ease;
+}
+
+.vitrine-glass:hover .vitrine-zoom,
+.vitrine-glass:focus-visible .vitrine-zoom {
+  background: var(--brand-yellow);
+}
+
+.vitrine-caption {
+  display: grid;
+  gap: 4px;
+  margin: 16px 6px 0;
+  font-size: clamp(16px, 1.4vw, 20px);
+  font-weight: 700;
+}
+
+.vitrine-caption span {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.motion-ready .vitrine:nth-child(2) { transition-delay: 100ms; }
+.motion-ready .vitrine:nth-child(3) { transition-delay: 200ms; }
+
+.vitrine-dialog {
+  width: min(1200px, 94vw);
+  max-width: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #fff;
+}
+
+.vitrine-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.86);
+  backdrop-filter: blur(6px);
+}
+
+.vitrine-dialog[open] {
+  animation: piece-in 450ms var(--ease-out);
+}
+
+.vitrine-dialog figure {
+  margin: 0;
+}
+
+.vitrine-dialog-image {
+  position: relative;
+  aspect-ratio: 1637 / 961;
+}
+
+.vitrine-dialog-image img {
+  object-fit: contain;
+}
+
+.vitrine-dialog figcaption {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 14px;
+  font-size: 22px;
+}
+
+.vitrine-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--ink);
+  cursor: pointer;
+  font-size: 22px;
+}
+
+/* ---------- 7a. Licencias: logos en ciclo sin fin + flechas ---------- */
+
+.logo-carousel {
+  display: grid;
+  max-width: 1240px;
+  margin: 70px auto 0;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+}
+
+.logo-track {
+  display: flex;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  list-style: none;
+  scroll-behavior: auto;
+  scrollbar-width: none;
+  /* Los logos entran y salen suavemente por los bordes. */
+  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+}
+
+.logo-track::-webkit-scrollbar {
+  display: none;
+}
+
+/* Cada logo en una celda igual; su tamaño iguala el área (ver logo-size.ts). */
+.logo-track li {
+  display: grid;
+  flex: 0 0 calc((100% - 4 * 12px) / 5);
+  min-width: 0;
+  overflow: hidden;
+  height: 120px;
+  place-items: center;
+}
+
+.logo-track img {
+  max-width: 82%;
+  height: auto;
+  filter: brightness(0); /* los archivos son blancos: en fondo blanco se muestran en negro */
+}
+
+.logo-arrow {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border: 1px solid var(--ink);
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--ink);
+  cursor: pointer;
+  font-size: 20px;
+  transition: background var(--dur-fast) ease, color var(--dur-fast) ease, opacity var(--dur-fast) ease;
+}
+
+.logo-arrow:hover {
+  background: var(--ink);
+  color: #fff;
+}
+
+.logo-pause {
+  min-height: 44px;
+  grid-column: 1 / -1;
+  justify-self: center;
+  padding: 0 16px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.logo-pause:hover {
+  color: var(--ink);
+}
+
+/* ---------- 7b. Simulador ---------- */
+
+/* Panel negro de esquinas redondeadas, con luz azul de pista. */
+.expo-panel {
+  position: relative;
+  display: grid;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: clamp(28px, 4vw, 60px);
+  padding-bottom: calc(clamp(28px, 4vw, 60px) + 10px);
+  overflow: hidden;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(28px, 4vw, 60px);
+  border-radius: 40px;
+  background:
+    radial-gradient(ellipse 50% 60% at 90% 10%, var(--panel-glow), transparent 70%),
+    var(--panel);
+  color: var(--panel-ink);
+}
+
+.expo-panel .expo-dates {
+  color: var(--panel-muted);
+}
+
+.expo-note {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-width: 460px;
+  margin: 26px 0 0;
+  padding-top: 20px;
+  border-top: 1px dashed rgba(255, 255, 255, 0.28);
+  color: var(--panel-ink);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.expo-note .info-icon {
+  flex: 0 0 40px;
+  height: 40px;
+  color: var(--brand-yellow);
+}
+
+.expo-kerb {
+  /* Piano de pista: franjas rojas y blancas, quietas. */
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 10px;
+  background: repeating-linear-gradient(90deg, var(--brand-red) 0 34px, #fff 34px 68px);
+}
+
+/* ---------- 8a. Planea tu visita ---------- */
+
+.plan {
+  display: grid;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 120px 8vw;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(32px, 5vw, 80px);
+}
+
+.plan-kicker {
+  margin: 0;
+  font-size: 16px;
+  letter-spacing: 0.04em;
+}
+
+.plan h2 {
+  margin: 6px 0 40px;
+  font-family: var(--font-display);
+  font-size: clamp(40px, 4.4vw, 64px);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.plan-list {
+  display: grid;
+  gap: 30px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.plan-list li {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: 22px;
+}
+
+.info-icon {
+  width: 46px;
+  height: 46px;
+}
+
+.plan-list strong {
+  display: block;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.plan-list span {
+  display: block;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.plan-hours {
+  display: grid;
+  gap: 14px;
+}
+
+.plan-hours p {
+  margin: 0;
+}
+
+.plan-list .plan-schedule {
+  margin-top: 12px;
+  color: var(--ink);
+}
+
+.plan-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 20px;
+  padding: 12px 22px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 500;
+  transition: background var(--dur-fast) ease;
+}
+
+.plan-cta:hover {
+  background: var(--brand-red);
+}
+
+/* Foto de la tienda y mapa alineados: misma línea superior e inferior. */
+.plan-visuals {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  align-items: stretch;
+  gap: 16px;
+}
+
+.plan-store {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  margin: 0;
+  overflow: hidden;
+}
+
+.plan-store img,
+.plan-map img {
+  object-fit: cover;
+}
+
+.plan-map {
+  position: relative;
+  overflow: hidden;
+}
+
+.plan-map-label {
+  position: absolute;
+  bottom: calc(48% + 18px);
+  left: 50%;
+  display: grid;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: rgba(60, 60, 60, 0.9);
+  color: #fff;
+  font-size: 13px;
+  text-align: center;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.plan-map-cta {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* ---------- 8b. Grupos (pase de visita) ---------- */
+
+.groups {
+  border-top: 1px solid var(--line);
+}
+
+.groups h2 em {
+  color: var(--brand-red);
+}
+
+.groups-copy > p:not(.eyebrow) {
+  color: var(--muted);
+}
+
+.reservation-form {
+  position: relative;
+  padding-top: 88px;
+  border: 1px solid var(--ink);
+  background: #fff;
+}
+
+.reservation-form::before {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 44px;
+  padding: 0 18px;
+  background:
+    repeating-linear-gradient(90deg, #fff 0 2px, transparent 2px 4px, #fff 4px 5px, transparent 5px 8px) right 18px center / 120px 22px no-repeat,
+    var(--ink);
+  color: #fff;
+  content: "PASE DE VISITA · MUSEO TOTTO · ZONA T";
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  line-height: 44px;
+}
+
+.reservation-form::after {
+  position: absolute;
+  top: 63px;
+  right: 14px;
+  left: 14px;
+  border-top: 1px dashed var(--line);
+  content: "";
+}
+
+/* ---------- 8c. Aliados ---------- */
+
+.allies {
+  padding: 80px 8vw 90px;
+  border-top: 1px solid var(--line);
+  background: var(--paper);
+  text-align: center;
+}
+
+.allies h2 {
+  margin: 0 0 44px;
+  color: var(--muted);
+  font-size: 22px;
+  font-weight: 600;
+}
+
+/* Solo el logo, sin recuadro; todos con la misma área visual (logo-size.ts). */
+.allies-grid {
+  display: flex;
+  max-width: 1240px;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+
+.allies-grid li {
+  display: grid;
+  width: 160px;
+  height: 120px;
+  place-items: center;
+}
+
+.allies-grid img {
+  max-width: 100%;
+  height: auto;
+  object-fit: contain;
+  filter: grayscale(1);
+}
+
+/* ---------- 8d. Preguntas frecuentes ---------- */
+
+.faq {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr);
+  gap: 40px;
+  padding-top: 110px;
+  padding-bottom: 110px;
+}
+
+.faq h2 {
+  margin: 0;
+  font-size: clamp(34px, 3.6vw, 52px);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+}
+
+.faq-list details {
+  border-bottom: 1px solid var(--line);
+}
+
+.faq-list summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 22px 0;
+  cursor: pointer;
+  font-size: 18px;
+  font-weight: 600;
+  list-style: none;
+}
+
+.faq-list summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq-list summary::after {
+  flex: 0 0 auto;
+  color: var(--brand-red);
+  content: "+";
+  font-size: 26px;
+  font-weight: 300;
+  transition: transform var(--dur-base) var(--ease-out);
+}
+
+.faq-list details[open] summary::after {
+  transform: rotate(45deg);
+}
+
+.faq-list p {
+  max-width: 620px;
+  margin: 0 0 24px;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+/* ---------- 8e. Pie «CONTÁCTANOS.» ---------- */
+
+.site-footer {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: end;
+  gap: 32px 48px;
+  padding: 80px 5vw 70px;
+  border-top: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.footer-rights {
+  margin: 0 0 6px;
+  font-size: 14px;
+}
+
+.footer-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(34px, 5vw, 92px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.footer-mail {
+  color: var(--muted);
+  display: grid;
+  gap: 4px;
+  justify-self: center;
+  margin: 0 0 8px;
+  font-size: 14px;
+  text-align: center;
+}
+
+.footer-mail a {
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: var(--brand-yellow);
+  text-underline-offset: 5px;
+}
+
+.footer-brand {
+  display: grid;
+  gap: 14px;
+  justify-items: center;
+  margin-bottom: 4px;
+}
+
+.footer-brand p {
+  margin: 0;
+  font-size: 18px;
+}
+
+.footer-faq {
+  padding: 12px 28px;
+  white-space: nowrap;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 700;
+  transition: background var(--dur-fast) ease, color var(--dur-fast) ease;
+}
+
+.footer-faq:hover {
+  background: var(--brand-yellow);
+  color: var(--ink);
+}
+
+/* ---------- 9. Panel «Tu visita» ---------- */
+
+.visit-toggle {
+  position: fixed;
+  z-index: 12;
+  top: 50%;
+  left: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 11px;
+  border: 1px solid var(--ink);
+  border-right: 0;
+  border-radius: 10px 0 0 10px;
+  background: #fff;
+  color: var(--ink);
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 700;
+  transform: translateY(-50%);
+  writing-mode: vertical-rl;
+  rotate: 180deg;
+  transition: background var(--dur-fast) ease, color var(--dur-fast) ease;
+}
+
+.visit-toggle:hover {
+  background: var(--ink);
+  color: #fff;
+}
+
+.visit-toggle-icon {
+  color: var(--brand-red);
+  font-size: 16px;
+  rotate: 90deg;
+}
+
+.visit-panel {
+  position: fixed;
+  inset: 50% auto auto 56px;
+  width: min(380px, calc(100vw - 40px));
+  max-height: calc(100svh - 120px);
+  margin: 0;
+  padding: 24px;
+  overflow: auto;
+  border: 1px solid var(--ink);
+  background: #fff;
+  color: var(--ink);
+  opacity: 0;
+  transform: translateY(calc(-50% + 12px));
+  transition:
+    opacity 320ms var(--ease-out),
+    transform 320ms var(--ease-out),
+    overlay 320ms allow-discrete,
+    display 320ms allow-discrete;
+}
+
+.visit-panel:popover-open {
+  opacity: 1;
+  transform: translateY(-50%);
+}
+
+@starting-style {
+  .visit-panel:popover-open {
+    opacity: 0;
+    transform: translateY(calc(-50% + 12px));
+  }
+}
+
+.visit-panel header {
+  position: relative;
+  margin-bottom: 8px;
+}
+
+.visit-panel .hud-label {
+  color: var(--muted);
+  font-family: var(--font-body);
+  font-size: 13px;
+  letter-spacing: 0;
+}
+
+.visit-panel h2 {
+  margin: 10px 40px 0 0;
+  font-family: var(--font-display);
+  font-size: 24px;
+  letter-spacing: -0.04em;
+}
+
+.visit-close {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: #fff;
+  cursor: pointer;
+  font-size: 18px;
+}
+
+.visit-panel fieldset {
+  margin: 18px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.visit-panel legend {
+  margin-bottom: 10px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.visit-options {
+  display: grid;
+  gap: 6px;
+}
+
+.visit-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 11px 12px;
+  border: 1px solid var(--line);
+  cursor: pointer;
+  transition: border-color var(--dur-fast) ease, background var(--dur-fast) ease;
+}
+
+.visit-option:hover {
+  border-color: var(--ink);
+}
+
+.visit-option:has(input:checked) {
+  border-color: var(--ink);
+  background: var(--surface);
+  box-shadow: inset 3px 0 0 var(--brand-red);
+}
+
+.visit-option input {
+  margin: 3px 0 0;
+  accent-color: var(--brand-red);
+}
+
+.visit-option span {
+  display: grid;
+  gap: 2px;
+}
+
+.visit-option strong {
+  font-size: 15px;
+}
+
+.visit-option small {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* La máscara de SplitText no debe cortar los descendentes (g, j, p). */
+:is(.expo-copy h2, .museum-intro h2, .plan h2, .groups h2, .allies h2, .faq h2) > div {
+  margin-bottom: -0.14em;
+  padding-bottom: 0.14em;
+}
+
+/* ---------- 9b. Legibilidad: ningún texto informativo por debajo de 12 px ---------- */
+
+.eyebrow,
+.hud-label {
+  font-size: 12px;
+  letter-spacing: 0.06em;
+}
+
+.header-cta {
+  min-height: 44px;
+  font-size: 14px;
+}
+
+.zip-open {
+  min-height: 52px;
+  padding: 0 26px 0 20px;
+  font-size: 16px;
+}
+
+.groups-copy > p:not(.eyebrow) {
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+.group-note p,
+.reservation-form label,
+.consent-label,
+.form-message,
+.submit-button {
+  font-size: 14px !important;
+}
+
+.reservation-form :is(input, textarea) {
+  font-size: 16px; /* con menos de 16 px, iOS hace zoom al tocar el campo */
+}
+
+.form-index {
+  display: none;
+}
+
+.form-message a {
+  font-weight: 700;
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+}
+
+/* Menú del celular */
+
+.mobile-menu-panel {
+  position: fixed;
+  inset: 78px 12px auto auto;
+  width: min(300px, calc(100vw - 24px));
+  margin: 0;
+  padding: 8px;
+  border: 1px solid var(--ink);
+  border-radius: 14px;
+  background: #fff;
+  color: var(--ink);
+}
+
+.mobile-menu-panel ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mobile-menu-panel li + li {
+  border-top: 1px solid var(--line);
+}
+
+.mobile-menu-panel :is(a, button) {
+  display: flex;
+  width: 100%;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  min-height: 52px;
+  align-items: center;
+  padding: 0 14px;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+/* ---------- 10. Responsive ---------- */
+
+@media (max-width: 1100px) {
+  .expo-nav-label {
+    display: none;
+  }
+}
+
+@media (max-width: 1100px) {
+  .site-footer {
+    grid-template-columns: 1fr;
+    justify-items: start;
+  }
+
+  .footer-mail {
+    justify-self: start;
+    text-align: left;
+  }
+
+  .footer-brand {
+    justify-items: start;
+  }
+}
+
+@media (max-width: 1000px) {
+  .expo-split,
+  .expo--tienda .expo-split,
+  .expo-panel,
+  .plan,
+  .faq {
+    grid-template-columns: 1fr;
+  }
+
+  .logo-track li {
+    flex-basis: calc((100% - 2 * 12px) / 3);
+  }
+}
+
+@media (max-width: 760px) {
+  html {
+    scroll-padding-top: 130px;
+  }
+
+  .brand-logo {
+    height: 38px;
+  }
+
+  .board {
+    padding: 18px 14px 8px;
+    border-radius: 14px;
+  }
+
+  /* Cada exposición en dos líneas: nombre y estado arriba, fechas abajo. */
+  .board thead {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+
+  .board tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 1px 10px;
+    padding: 7px 4px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .board tr:last-child {
+    border-bottom: 0;
+  }
+
+  .board td {
+    padding: 0;
+    border: 0;
+  }
+
+  .board td:nth-child(2) {
+    grid-row: 2;
+    color: var(--muted);
+  }
+
+  .board-gate {
+    display: none;
+  }
+
+  .museum-intro {
+    gap: 20px;
+  }
+
+  .museum-intro h2 {
+    margin: 10px 0 14px;
+  }
+
+  .header-cta {
+    min-height: 44px;
+    font-size: 13px;
+  }
+
+  .mobile-menu {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    gap: 8px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .footer-mail a {
+    padding: 10px 0;
+  }
+
+  .mobile-menu .mobile-menu-icon {
+    width: 20px;
+    height: 14px;
+    background: linear-gradient(currentColor 0 0) 0 0 / 100% 2px no-repeat,
+      linear-gradient(currentColor 0 0) 0 50% / 100% 2px no-repeat,
+      linear-gradient(currentColor 0 0) 0 100% / 100% 2px no-repeat;
+  }
+
+  .expo-nav {
+    top: 76px;
+    justify-content: flex-start;
+    padding: 0 12px;
+  }
+
+  .expo-nav ol {
+    max-width: 100%;
+  }
+
+  .expo-nav a {
+    padding: 0 17px;
+  }
+
+  .expo-nav-index {
+    display: none;
+  }
+
+  .expo {
+    padding: 44px 20px 70px;
+  }
+
+  .expo-head {
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+
+  .expo-plaque {
+    gap: 8px;
+    font-size: 14px;
+  }
+
+  .expo-panel {
+    padding: 22px 22px 40px;
+    border-radius: 28px;
+  }
+
+  .vitrine-grid {
+    display: flex;
+    margin: 0 -8px;
+    padding: 0 8px 6px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    scroll-snap-type: x mandatory;
+  }
+
+  .vitrine {
+    flex: 0 0 84%;
+    scroll-snap-align: start;
+  }
+
+  .logo-carousel {
+    gap: 8px;
+  }
+
+  .logo-track li {
+    flex-basis: calc((100% - 12px) / 2);
+    height: 96px;
+  }
+
+  .logo-arrow {
+    width: 44px;
+    height: 44px;
+  }
+
+  .plan {
+    padding: 80px 20px;
+  }
+
+  .plan-visuals {
+    grid-template-columns: 1fr;
+  }
+
+  .plan-map {
+    aspect-ratio: 4 / 3;
+  }
+
+  .allies-grid li {
+    width: calc(50% - 6px);
+    height: 104px;
+  }
+
+  /* En móvil la pestaña lateral tapa el texto: pasa a píldora flotante abajo a la derecha. */
+  .visit-toggle {
+    top: auto;
+    right: 14px;
+    bottom: 14px;
+    left: auto;
+    padding: 10px 16px;
+    border: 1px solid var(--ink);
+    border-radius: 999px;
+    transform: none;
+    writing-mode: horizontal-tb;
+    rotate: none;
+  }
+
+  .visit-toggle-icon {
+    rotate: none;
+  }
+
+  .visit-panel {
+    inset: auto 14px 14px 14px;
+    width: auto;
+    transform: translateY(12px);
+  }
+
+  .visit-panel:popover-open {
+    transform: none;
+  }
+}
+
+/* Celulares de poca altura: textos más compactos para que quepan calendario y barra.
+   El botón flotante cede su lugar; «Accesibilidad» sigue disponible en el Menú. */
+@media (max-width: 760px) and (max-height: 760px) {
+  html {
+    --intro-foot: 80px;
+    --intro-gap: 12px;
+  }
+
+  .visit-toggle {
+    display: none;
+  }
+
+  .intro-reveal {
+    padding-top: 74px;
+  }
+
+  .museum-intro {
+    gap: 12px;
+  }
+
+  .museum-intro .eyebrow {
+    display: none;
+  }
+
+  .museum-intro h2 {
+    margin: 0 0 8px;
+    font-size: 40px;
+  }
+
+  .museum-intro-text {
+    font-size: 15px;
+    line-height: 1.4;
+  }
+
+  .board {
+    padding: 12px 12px 4px;
+  }
+
+  .board-head {
+    margin-bottom: 4px;
+  }
+
+  .board tr {
+    padding-block: 5px;
+  }
+}
+
+/* globals.css reduce los párrafos del pie a 10 px: aquí se devuelven a un tamaño legible. */
+.site-footer p:is(.footer-mail, .footer-rights) {
+  font-size: 16px;
+}

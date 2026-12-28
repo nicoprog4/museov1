@@ -1,0 +1,28 @@
+# Crea los DOS sitios de una vez en Render: New > Blueprint > elegir este repositorio.
+# Es el mismo código; lo único que cambia es SITIO.
+services:
+  - type: web
+    name: museo-totto-oficial
+    runtime: node
+    plan: free
+    branch: main
+    buildCommand: npm ci && npm run build
+    startCommand: npx next start -p $PORT
+    envVars:
+      - key: SITIO
+        value: oficial
+      - key: NODE_VERSION
+        value: "24"
+
+  - type: web
+    name: museo-totto-beta
+    runtime: node
+    plan: free
+    branch: main
+    buildCommand: npm ci && npm run build
+    startCommand: npx next start -p $PORT
+    envVars:
+      - key: SITIO
+        value: beta
+      - key: NODE_VERSION
+        value: "24"

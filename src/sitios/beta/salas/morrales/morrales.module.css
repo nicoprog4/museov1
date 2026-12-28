@@ -1,0 +1,135 @@
+/* «El perchero»: pared clara, piso y una barra con cuatro piezas; una pasa al frente con su cartela. */
+.sala { touch-action: none; }
+
+.piso { position: absolute; inset: 86% 0 0; background: var(--piso); }
+
+.pieza { position: absolute; z-index: 1; top: 0; left: 0; pointer-events: none; will-change: transform; }
+
+.sombra, .cuerpo, .capa, .cara, .brillo, .penumbra { position: absolute; inset: 0; background-size: 100% 100%; }
+.sombra { opacity: 0.1; }
+.cuerpo { transform-style: preserve-3d; }
+.cara { transform: translateZ(calc(var(--grueso) * 9)); }
+.cara img { display: block; width: 100%; height: 100%; }
+.brillo { overflow: hidden; opacity: 0; mask-size: 100% 100%; }
+.brillo i {
+  position: absolute;
+  inset: 0 32%;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.15) 35%, rgb(255 255 255 / 0.15) 65%, transparent);
+}
+.penumbra { opacity: 0; }
+
+.gancho {
+  position: absolute;
+  z-index: 3;
+  top: calc(var(--gancho, 40px) * -0.255);
+  left: calc(var(--gancho, 40px) * -0.364);
+  width: calc(var(--gancho, 40px) * 0.727);
+  height: calc(var(--gancho, 40px) * 1.345);
+  overflow: visible;
+  pointer-events: none;
+  transform-origin: 50% 18.9%;
+  transition: opacity 400ms;
+}
+.gancho path { fill: none; stroke: #6d6d69; stroke-linecap: round; stroke-width: 4.5; transition: stroke 400ms; }
+.gancho[data-conocido] path { stroke: var(--rojo); }
+.sala[data-mesa] .gancho { opacity: 0; }
+
+/* ---------- Perchero ---------- */
+
+.guion {
+  position: absolute;
+  z-index: 1;
+  inset: clamp(24px, 9cqh, 80px) clamp(16px, 5cqw, 72px) 20%;
+  transition: opacity 350ms;
+}
+.sala[data-mesa] .guion { opacity: 0; }
+
+.perchero { position: relative; display: grid; height: 100%; grid-template-columns: 1fr 1.1fr 1.2fr 0.7fr; touch-action: none; }
+
+.barra { position: absolute; top: -4px; right: -100vw; left: -100vw; height: 8px; background: linear-gradient(#cfcfca, #8f8f8a); pointer-events: none; }
+
+.puesto { position: relative; min-width: 60px; padding: 0; border: 0; background: none; touch-action: none; }
+.puesto:focus-visible { outline-offset: -4px; }
+/* La cartela de cada pieza queda sobre el piso. */
+.puesto span {
+  position: absolute;
+  top: calc(100% + 9cqh);
+  right: 0;
+  left: 0;
+  font-size: clamp(14px, 1.5cqw, 18px);
+  font-weight: 500;
+}
+
+/* ---------- Al frente ---------- */
+
+.mostrador {
+  position: absolute;
+  z-index: 5;
+  inset: clamp(16px, 5cqh, 48px) clamp(20px, 5cqw, 72px);
+  display: grid;
+  grid-template-areas: "frente ." "frente etiqueta" "frente mandos" "frente .";
+  grid-template-columns: minmax(0, 1fr) minmax(0, 36%);
+  grid-template-rows: 1fr auto auto 1fr;
+  gap: 0 clamp(16px, 4cqw, 56px);
+  visibility: hidden;
+}
+.sala[data-mesa] .mostrador { visibility: inherit; }
+
+.frente { grid-area: frente; margin-bottom: 5cqh; cursor: grab; touch-action: none; }
+.frente:active { cursor: grabbing; }
+
+.colgante { grid-area: etiqueta; pointer-events: none; }
+.sala[data-mesa] .colgante { animation: llega 600ms 200ms var(--sale) backwards; }
+@keyframes llega { from { opacity: 0; transform: translateY(16px); } }
+
+.etiqueta h3 { font-size: clamp(22px, 3cqw, 38px); }
+.etiqueta p { margin-top: 12px; color: var(--gris); font-size: 16px; line-height: 1.55; }
+
+.mandos { grid-area: mandos; display: flex; align-items: center; gap: 8px; margin-top: 24px; }
+.mandos button {
+  min-width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 1.5px solid var(--tinta);
+  border-radius: var(--radio);
+  background: var(--blanco);
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background 200ms, color 200ms;
+}
+.mandos button:nth-child(2) { order: 3; padding: 0 16px; }
+.mandos button:first-child svg { rotate: 180deg; }
+.mandos svg { display: block; margin: auto; }
+@media (hover: hover) { .mandos button:hover { background: var(--tinta); color: var(--blanco); } }
+
+@media (max-aspect-ratio: 1 / 1) {
+  .guion { right: 12px; left: 12px; }
+  .mostrador {
+    inset: 14px var(--lado);
+    grid-template-areas: "frente" "etiqueta" "mandos";
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto auto;
+  }
+  .frente { margin-bottom: 24px; }
+  .etiqueta { padding: 0; text-align: center; }
+  .etiqueta h3 { font-size: 20px; }
+  .etiqueta p { margin-top: 4px; font-size: 14px; line-height: 1.4; }
+  .mandos { justify-content: center; margin-top: 10px; }
+  .mandos button { height: 44px; min-width: 52px; }
+  .mandos button:nth-child(2) { order: 0; }
+}
+
+@media (max-aspect-ratio: 1 / 1) and (max-height: 700px) { .etiqueta p { display: none; } }
+
+@media (max-height: 520px) and (min-aspect-ratio: 1 / 1) {
+  .mostrador { inset: 10px 16px; grid-template-columns: minmax(0, 1fr) minmax(0, 46%); }
+  .etiqueta h3 { font-size: 19px; }
+  .etiqueta p { margin-top: 4px; font-size: 14px; line-height: 1.4; }
+  .mandos { margin-top: 10px; }
+  .mandos button { min-width: 44px; height: 44px; font-size: 14px; }
+  .mandos button:nth-child(2) { padding: 0 8px; }
+}
+
+.sala[data-quieto][data-mesa] .colgante { animation: aparece 300ms linear backwards; }
+@keyframes aparece { from { opacity: 0; } }

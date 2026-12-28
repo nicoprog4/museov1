@@ -3,9 +3,13 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "node scripts/sitio.mjs oficial dev",
+    "dev:beta": "node scripts/sitio.mjs beta dev",
     "build": "next build",
-    "start": "next start",
+    "build:oficial": "node scripts/sitio.mjs oficial build",
+    "build:beta": "node scripts/sitio.mjs beta build",
+    "start": "node scripts/sitio.mjs oficial start",
+    "start:beta": "node scripts/sitio.mjs beta start",
     "lint": "eslint ."
   },
   "dependencies": {

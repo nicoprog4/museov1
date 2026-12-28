@@ -1,0 +1,220 @@
+.sala {
+  --sello: clamp(44px, min(6cqw, 11cqh), 72px);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.piso { position: absolute; inset: 82% 0 0; background: var(--piso); }
+
+.hueco {
+  position: absolute;
+  z-index: 1;
+  inset: 4cqh calc(max(220px, 3 * var(--sello)) + clamp(28px, 7cqw, 96px)) 9cqh clamp(12px, 3cqw, 40px);
+  container-type: size;
+  pointer-events: none;
+}
+
+.morral {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: min(100cqw, 102.4cqh);
+  margin-left: calc(min(100cqw, 102.4cqh) / -2);
+  aspect-ratio: 631 / 616;
+  opacity: 0;
+  transition: opacity 400ms;
+}
+.morral[data-listo] { opacity: 1; }
+
+/* Sombra de contacto, plana. */
+.morral::before {
+  position: absolute;
+  right: 9%;
+  bottom: -1.2%;
+  left: 9%;
+  height: 5%;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.28);
+  content: "";
+}
+
+.balanceo, .balanceo canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+.superficie {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  cursor: none;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+/* Vista previa del sello: sigue al mouse o a las flechas. */
+.cursor {
+  position: absolute;
+  top: var(--y, 61.5%);
+  left: var(--x, 33%);
+  width: 21%;
+  color: var(--pintura);
+  opacity: 0;
+  pointer-events: none;
+  translate: -50% -50%;
+}
+
+.cursor[data-brocha] { width: 7.5%; }
+.cursor[data-brocha]::before { display: block; aspect-ratio: 1; border-radius: 50%; background: currentColor; content: ""; }
+
+.cursor svg { display: block; overflow: visible; width: 100%; opacity: 0.62; }
+
+.cursor::after {
+  position: absolute;
+  inset: -7%;
+  border: 3px dashed var(--tinta);
+  border-radius: 50%;
+  outline: 2px dashed var(--blanco);
+  outline-offset: -5px;
+  content: "";
+}
+
+.cursor[data-raton], .cursor[data-virgen], .superficie:focus-visible + .cursor { opacity: 1; }
+.cursor[data-raton]:not([data-virgen])::after { display: none; }
+.superficie:focus-visible + .cursor::after { display: block; }
+.sala[data-activa]:not([data-quieto]) .cursor[data-virgen]:not([data-raton]) { animation: llama 1.8s var(--sale) infinite; }
+@keyframes llama { 0%, 100% { scale: 1; } 45% { scale: 0.8; } }
+
+/* ---------- Herramientas ---------- */
+
+.herramientas {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  right: clamp(16px, 4cqw, 56px);
+  bottom: 0;
+  display: flex;
+  width: max(220px, 3 * var(--sello) + 16px);
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(8px, 3.4cqh, 28px);
+}
+
+.formas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.formas button {
+  display: grid;
+  height: var(--sello);
+  padding: 0;
+  place-items: center;
+  border: 1.5px solid var(--linea);
+  border-radius: var(--radio);
+  background: var(--blanco);
+}
+.formas svg { width: calc(var(--sello) * 0.58); }
+.formas button[aria-pressed="true"] { border-color: var(--tinta); box-shadow: inset 0 0 0 1px var(--tinta); }
+
+.fila { display: grid; gap: clamp(6px, 2.4cqh, 18px); }
+.colores { display: flex; justify-content: space-between; }
+/* El toque ocupa toda la casilla; la muestra es más pequeña. */
+.colores button { position: relative; width: 20%; min-height: 44px; padding: 0; border: 0; background: none; }
+.colores button::before {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 30px;
+  height: 30px;
+  border: 1px solid rgb(0 0 0 / 0.25);
+  border-radius: 50%;
+  background: var(--muestra);
+  content: "";
+  translate: -50% -50%;
+}
+.colores button[aria-pressed="true"]::before { outline: 2px solid var(--tinta); outline-offset: 3px; }
+
+.acciones { display: grid; justify-items: start; }
+.acciones button {
+  display: inline-flex;
+  min-width: 44px;
+  min-height: 44px;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.acciones svg { width: 22px; flex: none; }
+.acciones button:disabled { opacity: 0.4; cursor: default; }
+
+/* ---------- Vitrina: sala a oscuras, una luz y una base ---------- */
+
+.ventana {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: linear-gradient(#1c1c1c 82%, #121212 82%);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 500ms, visibility 0s 500ms;
+}
+.sala[data-vitrina] .ventana { opacity: 1; visibility: inherit; transition: opacity 500ms; }
+.ventana i {
+  position: absolute;
+  inset: 0 auto 14% 34%;
+  width: min(70cqw, 100cqh);
+  background: linear-gradient(rgb(255 255 255 / 0.2), rgb(255 255 255 / 0.05));
+  clip-path: polygon(44% 0, 56% 0, 92% 100%, 8% 100%);
+  translate: -50% 0;
+}
+.ventana b { position: absolute; bottom: 7%; left: 34%; width: min(50cqw, 70cqh); height: 13%; background: linear-gradient(var(--blanco) 82%, #cfcfca 82%); translate: -50% 0; }
+
+.sala[data-vitrina] .hueco { inset: 8cqh auto 19cqh 34%; width: 58cqw; translate: -50% 0; }
+.sala[data-vitrina] :is(.mesa, .cursor, .superficie) { visibility: hidden; }
+
+.sala[data-vitrina][data-activa]:not([data-quieto]) .balanceo { animation: exhibe 7s 1.3s ease-in-out infinite; }
+@keyframes exhibe {
+  0%, 100% { transform: perspective(1400px) rotateY(0); }
+  25% { transform: perspective(1400px) rotateY(17deg); }
+  75% { transform: perspective(1400px) rotateY(-17deg); }
+}
+
+.placa { position: absolute; z-index: 3; top: 50%; right: clamp(20px, 5cqw, 72px); width: 27cqw; color: var(--blanco); translate: 0 -50%; visibility: hidden; }
+.sala[data-vitrina] .placa { visibility: inherit; }
+.placa h3 { font-size: clamp(22px, 3.6cqw, 44px); white-space: nowrap; }
+.placa p { margin-top: 12px; color: #d6d6d2; font-size: clamp(14px, 1.6cqw, 17px); line-height: 1.55; }
+
+/* ---------- Vertical: las herramientas van debajo del morral ---------- */
+
+@media (max-aspect-ratio: 1 / 1) {
+  .sala { --sello: clamp(44px, 9cqh, 60px); }
+  .piso { inset: calc(100% - var(--sello) - 96px) 0 0; }
+  .hueco { inset: 10px 10px calc(var(--sello) + 74px); }
+  .herramientas { top: auto; right: var(--lado); bottom: 10px; left: var(--lado); width: auto; gap: 6px; }
+  .formas { grid-template-columns: repeat(6, 1fr); gap: 6px; }
+  .fila { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .colores { flex: 1; max-width: 340px; }
+  .colores button { min-width: 44px; }
+  .acciones { display: flex; }
+  .acciones button { justify-content: center; }
+  .acciones span { display: none; }
+
+  .ventana i, .ventana b, .sala[data-vitrina] .hueco { left: 50%; }
+  .sala[data-vitrina] .hueco { top: 92px; width: 84cqw; }
+  .placa { top: 14px; right: var(--lado); left: var(--lado); width: auto; text-align: center; translate: none; }
+  .placa p { margin-top: 2px; line-height: 1.4; }
+}
+@media (max-width: 380px) { .colores button { min-width: 38px; } }
+@media (max-aspect-ratio: 1 / 1) and (max-height: 700px) {
+  .placa p { display: none; }
+  .sala[data-vitrina] .hueco { top: 56px; }
+}
+
+@media (max-height: 520px) and (min-aspect-ratio: 1 / 1) {
+  .acciones { display: flex; justify-content: space-between; }
+  .acciones span { display: none; }
+  .placa { width: 34cqw; right: 14px; }
+  .placa p { margin-top: 6px; line-height: 1.4; }
+}
+
+.sala[data-quieto] :is(.ventana, .morral) { transition: none; }

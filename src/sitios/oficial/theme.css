@@ -1,0 +1,97 @@
+/* =====================================================================
+   MUSEO TOTTO · PALETA ("MUSEO BLANCO")
+   ---------------------------------------------------------------------
+   ESTE ES EL ÚNICO LUGAR PARA CAMBIAR LOS COLORES DE LA PÁGINA.
+   Cada variable dice dónde se usa. Ejemplos:
+
+     Fondo general más cálido      → --paper: #fffdf8;
+     Rojo más profundo             → --brand-red: #b5121b;
+     Sala olímpica azul noche      → --hall-dark: #0e1a2b;
+     Paspartú (marco) marfil       → --mat: #f7f3ea;
+     Panel del simulador azul noche → --panel: #0b1626;
+
+   Los colores de marca TOTTO son --brand-red y --brand-yellow; úsalos
+   para acentos (botones, estados, detalles) y deja que el blanco y el
+   negro hagan el contraste.
+   ===================================================================== */
+
+:root {
+  /* — Tipografía (la misma de la presentación) — */
+  --font-body: var(--font-poppins), Arial, sans-serif;
+  --font-display: var(--font-poppins), Arial, sans-serif;
+
+  /* — Marca — */
+  --brand-red: #d71920;      /* acentos, números de sala, CTA */
+  --brand-yellow: #ffc72c;   /* cremallera, LED del podio, avisos */
+  --brand-gold: #c9a227;     /* medallas y detalles de la sala olímpica */
+
+  /* — Neutros — */
+  --ink: #111111;            /* texto principal y bordes fuertes */
+  --paper: #ffffff;           /* fondo general: blanco galería */
+  --paper-light: #ffffff;
+  --surface: #f5f5f3;        /* muro de piedra clara (sala 03, manifiesto) */
+  --muted: #55524c;          /* textos secundarios */
+  --line: rgba(17, 17, 17, 0.12);
+
+  /* — Galería (salas del museo) — */
+  --wall: #ffffff;           /* muro de las salas 01 y 04 */
+  --wall-stone: #f6f5f2;     /* muro de la sala 03 */
+  --hall-dark: #111111;      /* sala 02 (olímpicos): sala negra */
+  --hall-dark-2: #1b1b1b;    /* marcos y cédulas dentro de la sala negra */
+  --mat: #ffffff;            /* paspartú blanco alrededor de cada imagen */
+  --frame: #111111;          /* filete del marco */
+  --placard: #ffffff;        /* cédula (ficha bajo la obra) */
+  --gallery-shadow: none;    /* sin sombras; para volver a tenerlas: 0 34px 60px -34px rgba(17,17,17,.45) */
+
+  /* — Panel del simulador — */
+  --panel: #000000;
+  --panel-glow: rgba(29, 95, 184, 0.35);  /* luz azul de la esquina */
+  --panel-ink: #ffffff;
+  --panel-muted: rgba(255, 255, 255, 0.72);
+
+  /* — Franja informativa (anuncio delgado, como el de co.totto.com) — */
+  --strip-bg: #111111;
+  --strip-ink: #ffffff;
+
+  /* — Cremallera (tela del inicio) —
+     El lienzo lee estos valores al cargar: cambia aquí y la tela cambia.
+     Ejemplos:  morral clásico rojo   → --fabric: #d71920;
+                azul andino           → --fabric: #1f4e9c;
+                amarillo señal        → --fabric: #ffc72c; (usa --zip-pull: #111 y textos oscuros)
+                verde selva           → --fabric: #1f6b4a;               */
+  --fabric: #a00606d3;         /* nailon de la tela */
+  --zip-tape: #111111;       /* cinta donde van cosidos los dientes */
+  --zip-teeth: #ffc72c;      /* dientes de la cremallera */
+  --zip-pull: #111111;       /* tirador (la «TOTTO» que se baja) */
+  --tag: #ffffff;            /* etiqueta colgante con el título */
+  --graphite: #0d0d0e;
+}
+
+/* ---------- Contraste alto (panel "Tu visita") ---------- */
+html[data-contrast="high"] {
+  --muted: #111111;
+  --line: rgba(17, 17, 17, 0.45);
+  --panel-muted: #ffffff;
+}
+
+html[data-contrast="high"] :is(
+    .museum-intro-text,
+    .expo-text,
+    .expo-dates,
+    .groups-copy > p,
+    .plan-list span,
+    .faq-list p,
+    .vitrine-caption span,
+    .eyebrow
+  ) {
+  color: var(--ink);
+}
+
+/* El panel del simulador es negro: su texto va en blanco. */
+html[data-contrast="high"] .expo-panel :is(.expo-text, .expo-dates, .expo-note) {
+  color: var(--panel-ink);
+}
+
+html[data-contrast="high"] .zip-lede {
+  color: #ffffff;
+}

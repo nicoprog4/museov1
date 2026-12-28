@@ -1,0 +1,129 @@
+.sala { --sombra: #cfcfca; }
+
+.piso { position: absolute; inset: var(--piso-y, 88%) 0 0; background: var(--piso); }
+
+.nombre { position: absolute; z-index: 1; top: clamp(16px, 5cqh, 48px); left: clamp(20px, 4cqw, 56px); pointer-events: none; }
+.nombre b { display: block; font-size: clamp(24px, 4.4cqw, 52px); font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; }
+.nombre span { color: var(--gris); font-size: clamp(15px, 1.6cqw, 20px); }
+.sala:not([data-quieto]) .nombre { animation: llega 700ms 300ms var(--sale) backwards; }
+@keyframes llega { from { opacity: 0; transform: translateY(20px); } }
+
+/* ---------- Escena ---------- */
+
+.mundo { position: absolute; inset: 0; transition: transform 1100ms cubic-bezier(0.6, 0, 0.2, 1); }
+
+.prenda {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: var(--alto);
+  padding: 0;
+  border: 0;
+  background: none;
+  transform-origin: 50% 100%;
+  transition: transform 1100ms cubic-bezier(0.5, 0, 0.1, 1);
+}
+.prenda:disabled { pointer-events: none; }
+.prenda[data-heroe] { z-index: 1; }
+
+.prenda::before {
+  position: absolute;
+  inset: 0;
+  background: var(--sombra);
+  content: "";
+  mask: var(--foto) center / 100% 100% no-repeat;
+  transition: opacity 500ms 500ms;
+}
+.prenda img { position: relative; display: block; width: 100%; height: 100%; opacity: 0; transition: opacity 500ms 150ms; }
+.prenda[data-luz] img { opacity: 1; }
+.prenda[data-luz]::before { opacity: 0; }
+
+.hilo {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  transition: opacity 400ms;
+}
+.hilo[data-oculto] { opacity: 0; }
+.hilo path { fill: none; stroke-linecap: round; }
+.cinta { stroke: var(--blanco); stroke-width: 12; }
+.huecos { stroke: #a3a39e; stroke-dasharray: 0.1 12; stroke-width: 4; }
+.puntadas { stroke: var(--rojo); stroke-width: 5; }
+.sala .puntadas { stroke-linecap: butt; }
+
+.pebetero {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  left: 0;
+  width: calc(var(--copa) * 110 / 180);
+  min-width: 44px;
+  height: var(--copa);
+  padding: 0;
+  border: 0;
+  background: none;
+  transform-origin: 50% 100%;
+  transition: transform 1100ms cubic-bezier(0.5, 0, 0.1, 1);
+}
+.pebetero:disabled { cursor: default; }
+.pebetero > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+.fuego, .llama canvas { position: absolute; left: 50%; width: 150px; height: 170px; pointer-events: none; }
+.fuego {
+  bottom: calc(100% - 38px);
+  margin-left: -75px;
+  opacity: 0;
+  transform: scale(0.2);
+  transform-origin: 50% 84%;
+  transition: transform 600ms var(--rebote), opacity 200ms;
+}
+.fuego[data-viva] { opacity: 1; transform: scale(var(--talla, 1)); }
+
+/* La llama que se lleva: zona de agarre de 96 px con la base en el hilo. */
+.llama {
+  position: absolute;
+  z-index: 4;
+  top: -76px;
+  left: -48px;
+  width: 96px;
+  height: 104px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: grab;
+  touch-action: none;
+}
+.llama[hidden] { display: none; }
+.llama:active { cursor: grabbing; }
+.llama:disabled { cursor: default; }
+.llama canvas { bottom: 0; margin-left: -75px; transform: scale(var(--talla, 1)); transform-origin: 50% 84%; }
+.boton { position: absolute; top: 62px; left: 34px; width: 28px; height: 28px; border: 5px solid var(--rojo); border-radius: 50%; background: var(--blanco); }
+.boton::after { position: absolute; inset: -14px; border: 3px solid var(--rojo); border-radius: 50%; content: ""; opacity: 0; }
+.sala:not([data-quieto]) .llama[data-invita] .boton::after { animation: invita 1.8s var(--sale) infinite; }
+@keyframes invita {
+  from { opacity: 1; transform: scale(0.5); }
+  to { opacity: 0; transform: scale(1.5); }
+}
+
+/* ---------- Podio ---------- */
+
+.podio { position: absolute; inset: 0; visibility: hidden; transition: visibility 0s 700ms; }
+.podio[data-visible] { visibility: inherit; transition: none; }
+.puesto {
+  position: absolute;
+  bottom: calc(100% - var(--piso-y));
+  background: var(--tinta);
+  transform: translate(-50%, calc(100% + var(--arco)));
+  transition: transform 700ms cubic-bezier(0.5, 0, 0.1, 1);
+}
+.podio[data-visible] .puesto { transform: translate(-50%, 0); transition-delay: 200ms; }
+.puesto::before { position: absolute; right: 0; bottom: 100%; left: 0; height: var(--arco); border-radius: 999px 999px 0 0; background: var(--blanco); content: ""; }
+.puesto span { position: absolute; right: -10px; bottom: calc(100% + var(--arco) + 8px); left: -10px; font-size: clamp(13px, 1.7cqw, 20px); font-weight: 500; text-align: center; white-space: nowrap; }
+.puesto b { font-weight: 600; }
+
+.sala[data-quieto] :is(.mundo, .prenda, .pebetero, .puesto, .fuego) { transition: none; }

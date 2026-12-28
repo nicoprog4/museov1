@@ -1,0 +1,522 @@
+/* =====================================================================
+   MOSTRADOR 3D · estilos archivados (salieron de experience.css y theme.css)
+   Usa además, de la página: .hud-label, .hud-blink, @keyframes piece-in y las
+   variables --ease-*, --dur-*, --font-*, --brand-*, --ink, --line, --muted.
+   ===================================================================== */
+
+:root {
+  --showroom-top: #ffffff;
+  --showroom-bottom: #ecebe7;
+  --showroom-ink: #111111;
+  --showroom-hud: rgba(17, 17, 17, 0.55);
+  --podium: #ffffff;
+}
+
+html[data-contrast="high"] {
+  --showroom-hud: #111111;
+}
+
+.hud-corner {
+  position: absolute;
+  z-index: 2;
+  width: 22px;
+  height: 22px;
+  border-color: rgba(255, 255, 255, 0.45);
+  border-style: solid;
+  pointer-events: none;
+}
+
+.hud-corner--tl { top: 0; left: 0; border-width: 1px 0 0 1px; }
+.hud-corner--tr { top: 0; right: 0; border-width: 1px 1px 0 0; }
+.hud-corner--bl { bottom: 0; left: 0; border-width: 0 0 1px 1px; }
+.hud-corner--br { right: 0; bottom: 0; border-width: 0 1px 1px 0; }
+
+/* El mostrador vive en su propia pantalla, después de la cremallera. */
+.showroom-section {
+  position: relative;
+  height: 100svh;
+  min-height: 640px;
+  overflow: hidden;
+}
+
+/* ---------- 4b. Escena: el mostrador ---------- */
+
+.showroom {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  gap: 18px 3vw;
+  grid-template:
+    "head stage sheet" 1fr
+    "shelf shelf shelf" auto / minmax(240px, 0.85fr) minmax(0, 1.7fr) minmax(230px, 0.8fr);
+  padding: 112px clamp(20px, 5vw, 80px) 26px;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 55% 50% at 50% 40%, var(--showroom-top) 0%, transparent 75%),
+    radial-gradient(circle at 50% 118%, rgba(215, 25, 32, 0.1), transparent 45%),
+    linear-gradient(180deg, var(--showroom-top) 0%, var(--showroom-bottom) 100%);
+  color: var(--showroom-ink);
+}
+
+.showroom .hud-label,
+.showroom .hud-readout {
+  color: var(--showroom-hud);
+}
+
+.showroom .hud-corner {
+  border-color: rgba(17, 17, 17, 0.35);
+}
+
+.showroom-grid {
+  position: absolute;
+  right: -20%;
+  bottom: -10%;
+  left: -20%;
+  height: 55%;
+  background-image:
+    linear-gradient(rgba(17, 17, 17, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(17, 17, 17, 0.07) 1px, transparent 1px);
+  background-size: 60px 60px;
+  mask-image: linear-gradient(to top, #000 10%, transparent 90%);
+  transform: perspective(500px) rotateX(62deg);
+  transform-origin: 50% 100%;
+  animation: grid-drift 8s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes grid-drift {
+  to {
+    background-position: 0 60px;
+  }
+}
+
+.showroom-spot {
+  position: absolute;
+  top: -10%;
+  left: 50%;
+  width: min(56vw, 760px);
+  height: 92%;
+  background: linear-gradient(180deg, rgba(255, 214, 120, 0.22), rgba(255, 214, 120, 0) 85%);
+  clip-path: polygon(42% 0, 58% 0, 100% 100%, 0 100%);
+  filter: blur(10px);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.showroom-head {
+  z-index: 1;
+  grid-area: head;
+  align-self: center;
+}
+
+.showroom-head h2 {
+  margin: 18px 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(34px, 3.6vw, 58px);
+  font-weight: 700;
+  letter-spacing: -0.07em;
+  line-height: 0.95;
+}
+
+.showroom-head h2 em {
+  color: var(--brand-red);
+  font-weight: 400;
+}
+
+.showroom-stage {
+  position: relative;
+  z-index: 1;
+  min-height: 0;
+  grid-area: stage;
+}
+
+.showroom-hero {
+  position: absolute;
+  z-index: 1;
+  inset: 0 0 34px;
+  animation: piece-in 700ms var(--ease-out) both;
+}
+
+model-viewer {
+  --poster-color: transparent;
+  --progress-bar-color: var(--brand-red);
+  --progress-bar-height: 2px;
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  outline: none;
+}
+
+.showroom-model {
+  cursor: grab;
+}
+
+.showroom-model:active {
+  cursor: grabbing;
+}
+
+.ar-button {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+}
+
+.scan-line {
+  position: absolute;
+  z-index: 3;
+  right: 8%;
+  left: 8%;
+  height: 2px;
+  background: var(--brand-red);
+  box-shadow: 0 0 18px 4px rgba(215, 25, 32, 0.35);
+  opacity: 0;
+  animation: scan 1.4s var(--ease-in-out) 150ms both;
+  pointer-events: none;
+}
+
+@keyframes scan {
+  0% { top: 4%; opacity: 0; }
+  12% { opacity: 1; }
+  88% { opacity: 1; }
+  100% { top: 92%; opacity: 0; }
+}
+
+.podium {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: min(78%, 440px);
+  height: 74px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 30%, #ffffff 0%, #f1f0ec 55%, #d9d7d1 100%);
+  box-shadow:
+    0 30px 50px -10px rgba(17, 17, 17, 0.28),
+    inset 0 -8px 14px rgba(17, 17, 17, 0.08);
+  transform: translateX(-50%);
+}
+
+.podium::before {
+  position: absolute;
+  z-index: -1;
+  inset: auto 3% -16px;
+  height: 30px;
+  border-radius: 0 0 50% 50% / 0 0 100% 100%;
+  background: linear-gradient(180deg, #e4e2dc, #b9b6ae);
+  content: "";
+}
+
+.podium-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 104%;
+  aspect-ratio: 1;
+  border: 2px dashed var(--brand-yellow);
+  border-radius: 50%;
+  box-shadow: 0 0 14px rgba(255, 199, 44, 0.55), inset 0 0 14px rgba(255, 199, 44, 0.35);
+  transform: translate(-50%, -50%) rotateX(78deg);
+  animation: turntable 14s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes turntable {
+  from {
+    transform: translate(-50%, -50%) rotateX(78deg) rotate(0deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotateX(78deg) rotate(360deg);
+  }
+}
+
+.podium-code {
+  position: absolute;
+  bottom: -12px;
+  left: 50%;
+  color: var(--showroom-hud);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  transform: translateX(-50%);
+}
+
+.hud-readout {
+  position: absolute;
+  z-index: 2;
+  top: 12px;
+  right: 14px;
+  left: 14px;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  pointer-events: none;
+}
+
+.showroom-sheet {
+  z-index: 1;
+  grid-area: sheet;
+  align-self: center;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--brand-red);
+  background: rgba(255, 255, 255, 0.86);
+  box-shadow: var(--gallery-shadow);
+  backdrop-filter: blur(10px);
+  animation: piece-in 600ms var(--ease-out) both;
+}
+
+.showroom-sheet h3 {
+  margin: 14px 0 8px;
+  font-family: var(--font-display);
+  font-size: 24px;
+  letter-spacing: -0.05em;
+  line-height: 1.05;
+}
+
+.sheet-color {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 18px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.sheet-color span {
+  width: 14px;
+  height: 14px;
+  border: 1px solid rgba(17, 17, 17, 0.25);
+  border-radius: 50%;
+}
+
+.showroom-sheet dl {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 18px;
+}
+
+.showroom-sheet dl div {
+  display: grid;
+  gap: 3px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--line);
+}
+
+.showroom-sheet dt {
+  color: var(--showroom-hud);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.16em;
+}
+
+.showroom-sheet dd {
+  margin: 0;
+  font-size: 13px;
+}
+
+.sheet-disclaimer {
+  margin: 0;
+  padding: 8px 10px;
+  background: var(--brand-yellow);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.5;
+}
+
+.showroom-shelf {
+  z-index: 1;
+  display: grid;
+  gap: 14px;
+  grid-area: shelf;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.shelf-item {
+  position: relative;
+  display: grid;
+  height: clamp(118px, 17vh, 160px);
+  grid-template-rows: 1fr auto;
+  padding: 0 0 10px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.7);
+  color: var(--ink);
+  cursor: pointer;
+  text-align: left;
+  transition:
+    border-color var(--dur-fast) ease,
+    box-shadow var(--dur-base) var(--ease-out),
+    transform var(--dur-base) var(--ease-out);
+}
+
+.shelf-item:hover {
+  border-color: rgba(17, 17, 17, 0.4);
+  box-shadow: var(--gallery-shadow);
+  transform: translateY(-4px);
+}
+
+.shelf-item[aria-pressed="true"] {
+  border-color: var(--ink);
+  background: #fff;
+  box-shadow: inset 0 -3px 0 var(--brand-red);
+}
+
+.shelf-model {
+  min-height: 0;
+  pointer-events: none;
+}
+
+.shelf-podium {
+  position: absolute;
+  bottom: 40px;
+  left: 50%;
+  width: 46%;
+  height: 10px;
+  border-radius: 50%;
+  background: rgba(17, 17, 17, 0.06);
+  transform: translateX(-50%);
+}
+
+.shelf-item[aria-pressed="true"] .shelf-podium {
+  background: rgba(255, 199, 44, 0.5);
+  box-shadow: 0 0 16px rgba(255, 199, 44, 0.8);
+}
+
+.shelf-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 12px;
+  font-size: 12px;
+}
+
+.shelf-meta span {
+  color: var(--showroom-hud);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+}
+
+.showroom-cta {
+  position: absolute;
+  z-index: 2;
+  right: clamp(20px, 5vw, 80px);
+  bottom: calc(26px + clamp(118px, 17vh, 160px) + 18px);
+  color: var(--brand-red);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 1100px) {
+  .showroom {
+    grid-template:
+      "head sheet" auto
+      "stage stage" 1fr
+      "shelf shelf" auto / 1fr minmax(220px, 0.8fr);
+    padding-top: 100px;
+  }
+
+  .showroom-sheet dl {
+    display: none;
+  }
+
+  .showroom-cta {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .showroom {
+    gap: 10px;
+    grid-template:
+      "head" auto
+      "stage" 1fr
+      "sheet" auto
+      "shelf" auto / 1fr;
+    padding: 84px 16px 14px;
+  }
+
+  .showroom-head h2 {
+    margin-top: 8px;
+    font-size: 28px;
+  }
+
+  .showroom-head h2 br,
+  .showroom-sheet h3,
+  .showroom-sheet .hud-label {
+    display: none;
+  }
+
+  .showroom-sheet {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 12px;
+  }
+
+  .sheet-color {
+    margin: 0;
+  }
+
+  .sheet-disclaimer {
+    width: 100%;
+    font-size: 8px;
+  }
+
+  .showroom-shelf {
+    display: flex;
+    gap: 10px;
+    margin: 0 -16px;
+    padding: 0 16px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    scroll-snap-type: x mandatory;
+  }
+
+  .shelf-item {
+    height: 104px;
+    flex: 0 0 38%;
+    scroll-snap-align: start;
+  }
+
+  .shelf-podium {
+    bottom: 34px;
+  }
+
+  .hud-readout span:last-child {
+    display: none;
+  }
+
+  .podium {
+    height: 50px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .showroom-grid,
+  .podium-ring,
+  .scan-line {
+    animation: none !important;
+  }
+}
