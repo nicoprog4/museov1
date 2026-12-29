@@ -2,18 +2,41 @@
 
 Experiencia editorial y responsive construida con Next.js, React y TypeScript. El recorrido tiene cuatro salas: historia de la marca, Colombia en los Juegos Olímpicos, diseño y colaboraciones, y objetos con historia.
 
-## Dos sitios en este proyecto
+## Cómo iniciar cada sitio
 
-- **Oficial:** `npm run dev` → http://localhost:3000. Código en `src/sitios/oficial/`. El resto de este documento habla de él.
-- **Beta:** `npm run dev:beta` → http://localhost:3001. Código en `src/sitios/beta/`, con su propia guía (`GUIA.md`).
-- Cómo publicar cada uno: [DESPLEGAR.md](DESPLEGAR.md).
+Este proyecto tiene dos sitios. Funciona igual en Windows, Mac y Linux.
 
-## Desarrollo
+**Antes de empezar**, instala una sola vez en el equipo:
+
+- [Git](https://git-scm.com/downloads)
+- [Node.js](https://nodejs.org) 20.9 o superior (recomendado: 24)
+
+**Descargar y abrir:**
 
 ```bash
-npm install
+git clone https://github.com/nicoprog4/museov1.git
+cd museov1
 npm run dev
 ```
+
+La primera vez se instalan solas las dependencias y puede tardar unos minutos. Cuando termine, abre http://localhost:3000. No hace falta configurar claves ni variables.
+
+| | Oficial | Beta |
+|---|---|---|
+| **Iniciar** | `npm run dev` | `npm run dev:beta` |
+| **Abrir en el navegador** | http://localhost:3000 | http://localhost:3001 |
+| **Código** | `src/sitios/oficial/` | `src/sitios/beta/` |
+| **Compilar** | `npm run build:oficial` | `npm run build:beta` |
+| **Ver lo compilado** | `npm run start` | `npm run start:beta` |
+
+- **Los dos a la vez:** abre dos terminales y ejecuta un comando en cada una.
+- **Detener un sitio:** `Ctrl + C` en su terminal.
+- **Traer los últimos cambios:** `git pull` y luego `npm install`.
+- **Si dice que el puerto está en uso:** ese sitio ya está abierto en otra terminal; ciérralo con `Ctrl + C`.
+- **Celulares y tabletas:** no usan `git clone`; ábrelo desde un enlace publicado.
+- **Publicar:** [DESPLEGAR.md](DESPLEGAR.md).
+
+El resto de este documento habla del sitio oficial. La beta tiene su propia guía: [GUIA.md](src/sitios/beta/GUIA.md).
 
 ## Sistema visual y estructura
 

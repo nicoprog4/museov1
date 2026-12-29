@@ -2,6 +2,9 @@
   "name": "museo-totto",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": ">=20.9.0"
+  },
   "scripts": {
     "dev": "node scripts/sitio.mjs oficial dev",
     "dev:beta": "node scripts/sitio.mjs beta dev",
